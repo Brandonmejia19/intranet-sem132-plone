@@ -1,0 +1,123 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:metal="http://xml.zope.org/namespaces/metal"
+      xmlns:tal="http://xml.zope.org/namespaces/tal"
+      xmlns:i18n="http://xml.zope.org/namespaces/i18n"
+      lang="es"
+      metal:use-macro="context/@@main_template/macros/master"
+      i18n:domain="plone">
+<body>
+<metal:main fill-slot="main">
+
+  <!-- Página @@sesiones (sem132theme/sesiones.pt). Código: sesiones.py.
+       Estilos: sección 17 de sem132.css. Solo para administradores. -->
+  <div class="sem-sesiones"
+       tal:define="activas view/activas;
+                   ultimas view/ultimas;
+                   usuarios view/por_usuario">
+
+    <h1 class="documentFirstHeading">Sesiones de la intranet</h1>
+    <p class="documentDescription">
+      Quién está usando la intranet ahora y quién ha iniciado sesión últimamente.
+      <a class="sem-sesiones__actualizar" href="@@sesiones">Actualizar</a>
+    </p>
+
+    <!-- 1. Sesiones activas -->
+    <section class="sem-sesiones__bloque">
+      <h2>
+        Sesiones activas
+        <span class="sem-sesiones__cuenta" tal:content="python: len(activas)">2</span>
+      </h2>
+      <p class="sem-sesiones__nota">
+        Usuarios con actividad en los últimos
+        <span tal:replace="view/minutos_activa">15</span> minutos.
+        Esta lista empieza vacía cada vez que se reinicia Plone.
+      </p>
+      <div class="table-responsive" tal:condition="activas">
+        <table class="table table-sm sem-sesiones__tabla">
+          <thead>
+            <tr><th>Usuario</th><th>Última actividad</th><th>Página</th><th>IP</th></tr>
+          </thead>
+          <tbody>
+            <tr tal:repeat="f activas">
+              <td data-label="Usuario">
+                <span class="sem-sesiones__punto" aria-hidden="true"></span>
+                <strong tal:content="f/nombre">Nombre</strong>
+                <small tal:content="f/usuario">usuario</small>
+              </td>
+              <td data-label="Última actividad"><span tal:replace="f/ultima">10:30</span>
+                  <small tal:content="f/hace">hace 2 min</small></td>
+              <td data-label="Página" class="sem-sesiones__pagina" tal:content="f/pagina">/ruta</td>
+              <td data-label="IP" tal:content="f/ip">127.0.0.1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sem-sesiones__vacio" tal:condition="not:activas">
+        No hay usuarios activos en este momento.
+      </p>
+    </section>
+
+    <!-- 2. Últimas sesiones (inicios y cierres) -->
+    <section class="sem-sesiones__bloque">
+      <h2>Últimas sesiones</h2>
+      <p class="sem-sesiones__nota">
+        Los 50 inicios de sesión más recientes desde que se instaló esta página.
+        «Sin cierre» quiere decir que la persona cerró el navegador sin pulsar «Salir»
+        o que su sesión expiró.
+      </p>
+      <div class="table-responsive" tal:condition="ultimas">
+        <table class="table table-sm sem-sesiones__tabla">
+          <thead>
+            <tr><th>Usuario</th><th>Inicio</th><th>Cierre</th><th>Duración</th><th>IP</th></tr>
+          </thead>
+          <tbody>
+            <tr tal:repeat="f ultimas">
+              <td data-label="Usuario"><strong tal:content="f/nombre">Nombre</strong>
+                  <small tal:content="f/usuario">usuario</small></td>
+              <td data-label="Inicio" tal:content="f/inicio">08/12/2026 10:00</td>
+              <td data-label="Cierre" tal:content="f/fin">—</td>
+              <td data-label="Duración">
+                <span tal:condition="python: f['estado'] == 'cerrada'"
+                      tal:replace="f/duracion">20 min</span>
+                <span tal:condition="python: f['estado'] != 'cerrada'"
+                      tal:attributes="class python: 'sem-sesiones__etiqueta sem-sesiones__etiqueta--' + f['estado'].replace(' ', '-')"
+                      tal:content="f/estado">activa</span>
+              </td>
+              <td data-label="IP" tal:content="f/ip">127.0.0.1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sem-sesiones__vacio" tal:condition="not:ultimas">
+        Todavía no hay inicios de sesión registrados.
+      </p>
+    </section>
+
+    <!-- 3. Último ingreso de cada usuario (dato de Plone) -->
+    <section class="sem-sesiones__bloque">
+      <h2>Último ingreso de cada usuario</h2>
+      <p class="sem-sesiones__nota">
+        Fecha que guarda Plone en cada usuario; incluye ingresos anteriores a esta página.
+      </p>
+      <div class="table-responsive">
+        <table class="table table-sm sem-sesiones__tabla">
+          <thead>
+            <tr><th>Usuario</th><th>Último ingreso</th><th>Ingreso anterior</th></tr>
+          </thead>
+          <tbody>
+            <tr tal:repeat="f usuarios">
+              <td data-label="Usuario"><strong tal:content="f/nombre">Nombre</strong>
+                  <small tal:content="f/usuario">usuario</small></td>
+              <td data-label="Último ingreso" tal:content="f/ultimo">08/12/2026 10:00</td>
+              <td data-label="Ingreso anterior" tal:content="f/anterior">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+</metal:main>
+</body>
+</html>

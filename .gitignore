@@ -1,0 +1,39 @@
+# Base de datos y datos del sitio (nunca al repositorio)
+Data.fs*
+*.fs
+*.fs.*
+filestorage/
+blobstorage/
+respaldos/
+
+# Máquinas virtuales y discos
+*.ova
+*.ovf
+*.vdi
+*.vmdk
+*.vbox
+*.vbox-prev
+
+# Entorno de Python y archivos generados
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# Logs
+*.log
+
+# Contraseñas y datos locales
+usuario_prueba.txt
+*.env
+.env*
+credenciales*
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

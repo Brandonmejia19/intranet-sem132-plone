@@ -1,0 +1,62 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:browser="http://namespaces.zope.org/browser"
+    xmlns:plone="http://namespaces.plone.org/plone"
+    >
+
+  <include package="plone.resource" />
+  <include package="plone.app.theming" />
+
+  <!-- Registra la carpeta "theme" como tema Diazo llamado "sem132".
+       Sus archivos se sirven en /++theme++sem132/... -->
+  <plone:static
+      directory="theme"
+      name="sem132"
+      type="theme"
+      />
+
+  <!-- Vista "Carrusel" para carpetas: tarjetas deslizables con su contenido.
+       Código: carrusel.py + carrusel.pt  ·  Estilos: sección 16 de sem132.css -->
+  <browser:page
+      name="carrusel"
+      for="plone.dexterity.interfaces.IDexterityContainer"
+      class=".carrusel.CarruselView"
+      template="carrusel.pt"
+      permission="zope2.View"
+      />
+
+  <!-- Hace que "Carrusel" aparezca en el menú Mostrar de las carpetas -->
+  <browser:menuItem
+      for="plone.dexterity.interfaces.IDexterityContainer"
+      menu="plone_displayviews"
+      title="Carrusel"
+      action="carrusel"
+      description="Contenido de la carpeta en tarjetas deslizables"
+      />
+
+  <!-- Página "Sesiones de la intranet" (solo administradores):
+       http://localhost:8080/Plone_prueba132/@@sesiones
+       Código: sesiones.py + sesiones.pt  ·  Estilos: sección 17 de sem132.css -->
+  <browser:page
+      name="sesiones"
+      for="plone.base.interfaces.siteroot.IPloneSiteRoot"
+      class=".sesiones.SesionesView"
+      template="sesiones.pt"
+      permission="cmf.ManagePortal"
+      />
+
+  <!-- Guardan cada inicio/cierre de sesión y la actividad reciente -->
+  <subscriber
+      for="Products.PluggableAuthService.interfaces.events.IUserLoggedInEvent"
+      handler=".sesiones.al_iniciar_sesion"
+      />
+  <subscriber
+      for="Products.PluggableAuthService.interfaces.events.IUserLoggedOutEvent"
+      handler=".sesiones.al_cerrar_sesion"
+      />
+  <subscriber
+      for="ZPublisher.interfaces.IPubAfterTraversal"
+      handler=".sesiones.al_visitar"
+      />
+
+</configure>

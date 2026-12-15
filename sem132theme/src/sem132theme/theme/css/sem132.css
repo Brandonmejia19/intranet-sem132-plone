@@ -1,0 +1,1306 @@
+/* ==========================================================================
+   SEM132 Moderno — hoja de estilos del tema (v2, responsive)
+   --------------------------------------------------------------------------
+   Cómo funciona:
+   1. Se importa el CSS original de Barceloneta (base, Bootstrap 5, iconos).
+   2. Encima se aplican nuestros estilos.
+   Para cambiar colores, logo, fuente o bordes, edita SOLO la sección 1.
+   El resto del archivo usa esas variables.
+   Después de guardar: recarga el navegador (Ctrl+Shift+R).
+
+   Puntos de corte (los mismos de Bootstrap):
+     móvil  < 576px  ·  tablet 576–991px (menú lateral)  ·  escritorio ≥ 992px
+   ========================================================================== */
+
+/* Los @import deben ir siempre al inicio del archivo */
+@import url("../../++theme++barceloneta/css/barceloneta.min.css");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+
+/* ==========================================================================
+   1. VARIABLES — cambia aquí el aspecto del sitio
+   ========================================================================== */
+:root {
+  /* Colores de marca */
+  --sem-primario: #1b3c71;          /* azul institucional SEM 132 */
+  --sem-primario-rgb: 27, 60, 113;  /* el mismo color en formato R, G, B */
+  --sem-primario-oscuro: #10264a;   /* final del degradado, hover, menú móvil */
+  --sem-acento: #d7263d;            /* rojo emergencia: franja superior, detalles */
+  --sem-acento-rgb: 215, 38, 61;
+
+  /* Fondos y texto */
+  --sem-fondo: #f3f6fa;             /* fondo general de la página */
+  --sem-superficie: #ffffff;        /* cabecera, tarjetas y contenido */
+  --sem-texto: #0f172a;             /* texto principal */
+  --sem-texto-suave: #5b6b80;       /* descripciones, fechas, migas */
+  --sem-borde: #e2e8f0;             /* líneas y bordes */
+  --sem-pie-fondo: #0d1b33;         /* fondo del pie de página */
+  --sem-pie-texto: #c3cfdd;         /* texto del pie de página */
+
+  /* Logo de SEM 132 junto al logo del sitio.
+     1. Guarda el archivo en theme/img/sem132-logo.png
+     2. Cambia --sem-logo-mostrar de none a block */
+  --sem-logo-mostrar: block;
+  --sem-logo: url("../img/sem132-logo.png");
+  --sem-logo-ancho: 64px;
+  --sem-logo-alto: 64px;
+  --sem-logo-alto-movil: 42px;
+
+  /* Portada de la página de inicio (texto y foto) */
+  --sem-hero-titulo: "Intranet SEM 132";
+  --sem-hero-subtitulo: "Sistema de Emergencias Médicas · Ministerio de Salud";
+  --sem-hero-foto: url("../img/fondo-inicio.webp");
+
+  /* Forma */
+  --sem-radio: 18px;                /* esquinas de tarjetas */
+  --sem-radio-control: 12px;        /* esquinas de campos y botones */
+  --sem-sombra: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.06);
+  --sem-sombra-hover: 0 4px 10px rgba(15, 23, 42, 0.06), 0 20px 44px rgba(15, 23, 42, 0.12);
+  --sem-ancho-maximo: 1240px;       /* ancho máximo del contenido */
+
+  /* Tipografía */
+  --sem-fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* --- Conexión con Bootstrap/Plone (normalmente no hace falta tocar) --- */
+  --bs-primary: var(--sem-primario);
+  --bs-primary-rgb: var(--sem-primario-rgb);
+  --bs-body-bg: var(--sem-fondo);
+  --bs-body-color: var(--sem-texto);
+  --bs-body-font-family: var(--sem-fuente);
+  --bs-border-color: var(--sem-borde);
+  --bs-link-color: var(--sem-primario);
+  --bs-link-color-rgb: var(--sem-primario-rgb);
+  --bs-link-hover-color: var(--sem-primario-oscuro);
+  --bs-link-hover-color-rgb: 16, 38, 74;
+  --plone-link-color: var(--sem-primario);
+  --plone-link-hover-color: var(--sem-primario-oscuro);
+}
+
+
+/* ==========================================================================
+   2. BASE
+   ========================================================================== */
+body {
+  background-color: var(--sem-fondo);
+  color: var(--sem-texto);
+  font-family: var(--sem-fuente);
+  -webkit-font-smoothing: antialiased;
+  border-top: 4px solid var(--sem-acento);   /* franja roja superior */
+}
+
+::selection {
+  background: rgba(var(--sem-primario-rgb), 0.18);
+}
+
+a {
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+h1, h2, h3, h4, .h1, .h2, .h3, .h4 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--sem-texto);
+}
+
+/* Ancho máximo uniforme en pantallas grandes */
+@media (min-width: 1400px) {
+  .container {
+    max-width: var(--sem-ancho-maximo);
+  }
+}
+
+:focus-visible {
+  outline: 3px solid rgba(var(--sem-primario-rgb), 0.45);
+  outline-offset: 2px;
+}
+
+
+/* ==========================================================================
+   3. CABECERA (logos y enlace "Entrar")
+   ========================================================================== */
+/* Fondo blanco de lado a lado aunque la cabecera esté dentro de .container */
+#content-header {
+  position: relative;
+  background: var(--sem-superficie);
+  box-shadow: 0 0 0 100vmax var(--sem-superficie);
+  clip-path: inset(0 -100vmax);
+  padding-top: 0.9rem !important;
+  padding-bottom: 0.9rem;
+  align-items: center !important;
+}
+
+#portal-logo-wrapper {
+  padding-bottom: 0 !important;
+  gap: 1rem;
+  width: 100% !important;
+}
+
+@media (min-width: 992px) {
+  #portal-logo-wrapper {
+    width: auto !important;
+  }
+}
+
+/* Logo del sitio + logo de SEM 132, separados por una línea */
+#portal-logo {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  text-decoration: none;
+  min-width: 0;
+}
+
+#portal-logo img {
+  max-height: 64px;
+  width: auto;
+  max-width: 46vw;
+  object-fit: contain;
+}
+
+#portal-logo::after {
+  content: "";
+  display: var(--sem-logo-mostrar);
+  flex: 0 0 auto;
+  width: var(--sem-logo-ancho);
+  height: var(--sem-logo-alto);
+  padding-left: 1.1rem;
+  border-left: 1px solid var(--sem-borde);
+  background: var(--sem-logo) no-repeat left center / contain;
+  background-origin: content-box;
+}
+
+/* "Entrar" y herramientas personales como botón tipo píldora */
+#portal-top {
+  margin-bottom: 0 !important;
+}
+
+#portal-anontools ul {
+  margin: 0;
+}
+
+#portal-anontools a,
+#portal-personaltools a {
+  display: inline-block;
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--sem-borde);
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--sem-primario);
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+#portal-anontools a:hover,
+#portal-personaltools a:hover {
+  background-color: rgba(var(--sem-primario-rgb), 0.07);
+  border-color: rgba(var(--sem-primario-rgb), 0.35);
+}
+
+/* Botón de menú (hamburguesa) en móvil y tablet */
+#portal-logo-wrapper .navbar-toggler {
+  border: 1px solid var(--sem-borde) !important;
+  border-radius: var(--sem-radio-control);
+  padding: 0.5rem 0.65rem;
+  background: var(--sem-superficie);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+#portal-logo-wrapper .navbar-toggler:focus {
+  box-shadow: 0 0 0 4px rgba(var(--sem-primario-rgb), 0.2);
+}
+
+
+/* ==========================================================================
+   4. MENÚ PRINCIPAL — común a todos los tamaños
+   ========================================================================== */
+#mainnavigation-wrapper {
+  position: sticky;              /* el menú se queda fijo arriba al bajar */
+  top: 0;
+  z-index: 1020;
+}
+
+.navbar-barceloneta {
+  --bs-navbar-background: transparent;
+  --bs-navbar-color: rgba(255, 255, 255, 0.9);
+  --bs-navbar-hover-color: #ffffff;
+  --bs-navbar-active-color: #ffffff;
+  --bs-navbar-hover-background: rgba(255, 255, 255, 0.12);
+  --bs-navbar-active-background: rgba(255, 255, 255, 0.2);
+  background-color: var(--sem-primario);
+  background-image: linear-gradient(115deg, var(--sem-primario) 0%, var(--sem-primario-oscuro) 100%);
+  box-shadow: 0 8px 24px rgba(var(--sem-primario-rgb), 0.22);
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+#portal-globalnav > li > a {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  line-height: 1.25;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Flecha de los submenús: discreta */
+.navbar-barceloneta li label:after {
+  background-color: transparent;
+  color: currentColor;
+  font-size: 0.7rem;
+  padding: 0.35em;
+  opacity: 0.85;
+}
+
+
+/* ==========================================================================
+   5. MENÚ EN ESCRITORIO (≥ 992px)
+   ========================================================================== */
+@media (min-width: 992px) {
+  .navbar-barceloneta .offcanvas-body {
+    gap: 1rem;
+  }
+
+  #portal-globalnav {
+    gap: 0.25rem;
+    row-gap: 0.35rem;
+    align-items: center;
+  }
+
+  #portal-globalnav > li > a {
+    border-radius: 999px;
+    padding: 0.6rem 1rem;
+  }
+
+  #portal-globalnav > li.has_subtree > a {
+    padding-right: 2rem;
+  }
+
+  /* Submenú desplegable: tarjeta blanca */
+  #portal-globalnav li ul {
+    top: calc(100% + 0.4rem);
+    left: 0;
+    width: max-content;
+    min-width: 16rem;
+    max-width: 24rem;
+    padding: 0.5rem;
+    background: var(--sem-superficie);
+    border: 1px solid var(--sem-borde);
+    border-radius: 14px;
+    box-shadow: var(--sem-sombra-hover);
+    transition: opacity 0.18s ease, visibility 0.18s ease, transform 0.18s ease;
+    transform: translateY(6px);
+  }
+
+  /* Puente invisible para que el submenú no se cierre al mover el ratón */
+  #portal-globalnav li ul::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -0.6rem;
+    height: 0.6rem;
+  }
+
+  #portal-globalnav li.has_subtree:hover > ul,
+  #portal-globalnav li.has_subtree:focus-within > ul {
+    visibility: visible;
+    opacity: 1;
+    height: auto;
+    transform: translateY(0);
+  }
+
+  #portal-globalnav li ul li {
+    background: transparent;
+  }
+
+  #portal-globalnav li ul li a {
+    color: var(--sem-texto);
+    border-radius: 10px;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    min-width: 0;
+  }
+
+  #portal-globalnav li ul li a:hover,
+  #portal-globalnav li ul li a:focus {
+    background-color: rgba(var(--sem-primario-rgb), 0.08);
+    color: var(--sem-primario);
+  }
+
+  #portal-globalnav li ul li.current > a,
+  #portal-globalnav li ul li.inPath > a {
+    background-color: rgba(var(--sem-primario-rgb), 0.1);
+    color: var(--sem-primario);
+  }
+
+  #portal-globalnav li ul label:after {
+    color: var(--sem-texto-suave);
+  }
+
+  /* Buscador compacto a la derecha; se agranda al escribir */
+  #portal-searchbox {
+    margin-left: auto;
+  }
+
+  #portal-searchbox .searchField {
+    width: 190px;
+    transition: width 0.2s ease, background-color 0.15s ease;
+  }
+
+  #portal-searchbox .searchField:focus {
+    width: 260px;
+  }
+}
+
+@media (min-width: 1200px) {
+  #portal-globalnav > li > a {
+    white-space: nowrap;
+  }
+}
+
+
+/* ==========================================================================
+   6. MENÚ EN MÓVIL Y TABLET (< 992px): panel lateral
+   ========================================================================== */
+@media (max-width: 991.98px) {
+  /* En móvil la barra azul solo es una franja fina bajo la cabecera */
+  .navbar-barceloneta {
+    padding: 0;
+    min-height: 6px;
+  }
+
+  .navbar-barceloneta .offcanvas {
+    --bs-offcanvas-bg: var(--sem-primario-oscuro);
+    --bs-offcanvas-width: min(88vw, 380px);
+    background-image: linear-gradient(180deg, var(--sem-primario) 0%, var(--sem-primario-oscuro) 100%);
+    border-left: 4px solid var(--sem-acento);
+  }
+
+  .navbar-barceloneta .offcanvas-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0.5rem 1rem 1.5rem;
+  }
+
+  /* El buscador arriba del panel, a todo lo ancho */
+  .navbar-barceloneta #portal-searchbox {
+    order: -1;
+    width: 100%;
+  }
+
+  #portal-globalnav {
+    width: 100%;
+  }
+
+  #portal-globalnav > li {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  #portal-globalnav > li > a {
+    border-radius: 10px;
+    padding: 0.95rem 3rem 0.95rem 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  /* Submenús dentro del panel */
+  #portal-globalnav li ul {
+    padding: 0 0 0.5rem 0.75rem;
+  }
+
+  #portal-globalnav li ul li {
+    background: transparent;
+  }
+
+  #portal-globalnav li ul li a {
+    font-size: 0.95rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .navbar-barceloneta li label {
+    height: 3.2rem;
+  }
+
+  .navbar-barceloneta li label:after {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 0.45em 0.6em;
+  }
+
+  /* Cabecera más compacta */
+  #content-header {
+    padding-top: 0.6rem !important;
+    padding-bottom: 0.6rem;
+    gap: 0.4rem;
+  }
+
+  #portal-logo img {
+    max-height: 44px;
+  }
+
+  #portal-logo::after {
+    height: var(--sem-logo-alto-movil);
+    width: var(--sem-logo-alto-movil);
+    padding-left: 0.8rem;
+  }
+
+  #portal-logo {
+    gap: 0.8rem;
+  }
+
+  #portal-top {
+    align-self: flex-end;
+  }
+
+  #portal-anontools a,
+  #portal-personaltools a {
+    padding: 0.3rem 0.9rem;
+    font-size: 0.82rem;
+  }
+}
+
+
+/* ==========================================================================
+   7. BUSCADOR
+   ========================================================================== */
+#portal-searchbox form,
+#portal-searchbox .d-flex {
+  flex-wrap: nowrap;
+}
+
+#portal-searchbox .form-control,
+#portal-searchbox input[type="text"] {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  padding-left: 1rem;
+  min-width: 0;
+}
+
+#portal-searchbox .form-control::placeholder {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+#portal-searchbox .form-control:focus {
+  background-color: #ffffff;
+  color: var(--sem-texto);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.25);
+}
+
+/* El botón "Buscar" es una lupa dentro del campo (el texto sigue
+   ahí para lectores de pantalla) */
+#portal-searchbox form {
+  position: relative;
+}
+
+#portal-searchbox .searchField {
+  margin-right: 0 !important;
+  padding-right: 2.75rem;
+}
+
+#portal-searchbox .searchButton {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font-size: 0;
+  color: transparent;
+  background: rgba(255, 255, 255, 0.18) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / 16px no-repeat;
+  box-shadow: none;
+}
+
+#portal-searchbox .searchButton:hover {
+  background-color: rgba(255, 255, 255, 0.32);
+}
+
+/* Con el campo activo (fondo blanco) la lupa pasa a azul */
+#portal-searchbox .searchField:focus + .searchButton {
+  background-color: var(--sem-primario);
+}
+
+
+/* ==========================================================================
+   8. MIGAS DE PAN (breadcrumbs)
+   ========================================================================== */
+#portal-breadcrumbs {
+  background-color: transparent;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+#portal-breadcrumbs .breadcrumb {
+  padding: 1.1rem 0 0;
+  margin-bottom: 0;
+}
+
+#portal-breadcrumbs a {
+  color: var(--sem-texto-suave);
+}
+
+
+/* ==========================================================================
+   9. CONTENIDO PRINCIPAL
+   ========================================================================== */
+#content {
+  background: var(--sem-superficie);
+  border: 1px solid var(--sem-borde);
+  border-radius: var(--sem-radio);
+  box-shadow: var(--sem-sombra);
+  padding: clamp(1.25rem, 0.6rem + 2.5vw, 2.75rem);
+  margin-bottom: 2rem;
+}
+
+.documentFirstHeading {
+  font-size: clamp(1.6rem, 1.15rem + 2vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 0.9rem;
+}
+
+/* Títulos con palabras largas: se parten en el celular en vez de salirse */
+#content h1,
+#content h2,
+.documentFirstHeading {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* Barrita de color bajo el título */
+.documentFirstHeading::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: 0.75rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--sem-acento), var(--sem-primario));
+}
+
+.documentDescription,
+#content .lead {
+  color: var(--sem-texto-suave);
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+}
+
+/* "por admin — Última modificación ..." */
+.documentByLine,
+#section-byline {
+  color: var(--sem-texto-suave);
+  font-size: 0.9rem;
+}
+
+#content-core {
+  overflow-wrap: anywhere;
+}
+
+#content-core img {
+  border-radius: calc(var(--sem-radio) - 6px);
+  max-width: 100%;
+  height: auto;
+}
+
+/* Videos e iframes adaptables */
+#content-core iframe,
+#content-core video {
+  max-width: 100%;
+}
+
+/* Listados (carpetas, colecciones, noticias) */
+#content-core article.tileItem,
+#content-core .entries > article {
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--sem-borde);
+}
+
+/* Tablas: se desplazan de lado en pantallas pequeñas */
+#content-core table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: var(--sem-radio-control);
+}
+
+@media (min-width: 768px) {
+  #content-core table {
+    display: table;
+  }
+}
+
+#content table th {
+  background-color: rgba(var(--sem-primario-rgb), 0.06);
+  font-weight: 600;
+}
+
+/* Citas */
+#content blockquote {
+  border-left: 4px solid var(--sem-acento);
+  background: rgba(var(--sem-primario-rgb), 0.04);
+  padding: 1rem 1.25rem;
+  border-radius: 0 var(--sem-radio-control) var(--sem-radio-control) 0;
+}
+
+
+/* ==========================================================================
+   10. BOTONES Y FORMULARIOS
+   ========================================================================== */
+.btn {
+  border-radius: var(--sem-radio-control);
+  font-weight: 600;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--sem-primario);
+  --bs-btn-border-color: var(--sem-primario);
+  --bs-btn-hover-bg: var(--sem-primario-oscuro);
+  --bs-btn-hover-border-color: var(--sem-primario-oscuro);
+  --bs-btn-active-bg: var(--sem-primario-oscuro);
+  --bs-btn-active-border-color: var(--sem-primario-oscuro);
+  box-shadow: 0 6px 16px rgba(var(--sem-primario-rgb), 0.28);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--sem-primario);
+  --bs-btn-border-color: var(--sem-primario);
+  --bs-btn-hover-bg: var(--sem-primario);
+  --bs-btn-hover-border-color: var(--sem-primario);
+}
+
+.form-control,
+.form-select {
+  border-radius: var(--sem-radio-control);
+  border-color: var(--sem-borde);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--sem-primario);
+  box-shadow: 0 0 0 4px rgba(var(--sem-primario-rgb), 0.15);
+}
+
+
+/* ==========================================================================
+   11. PORTLETS (columnas laterales)
+   ========================================================================== */
+.portlet {
+  border: 1px solid var(--sem-borde);
+  border-radius: var(--sem-radio);
+  box-shadow: var(--sem-sombra);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+.portlet:hover {
+  box-shadow: var(--sem-sombra-hover);
+}
+
+.portlet .card-header {
+  background-color: var(--sem-superficie);
+  border-bottom: 1px solid var(--sem-borde);
+  font-weight: 700;
+  padding: 0.9rem 1.25rem;
+}
+
+.portlet .card-footer {
+  background-color: transparent;
+  border-top: 1px solid var(--sem-borde);
+}
+
+/* En móvil y tablet las columnas laterales van debajo, con aire */
+@media (max-width: 991.98px) {
+  #portal-column-one,
+  #portal-column-two {
+    margin-top: 0.5rem;
+  }
+}
+
+
+/* ==========================================================================
+   12. MENSAJES
+   ========================================================================== */
+.alert {
+  border-radius: var(--sem-radio-control);
+  border-width: 0;
+  border-left: 4px solid currentColor;
+}
+
+
+/* ==========================================================================
+   13. PIE DE PÁGINA
+   ========================================================================== */
+#portal-footer-wrapper {
+  position: relative;
+  background-color: var(--sem-pie-fondo);
+  color: var(--sem-pie-texto);
+  padding: 3rem 1rem 2rem;
+  margin-top: auto;              /* empuja el pie hasta abajo */
+}
+
+/* Línea de color en el borde superior del pie */
+#portal-footer-wrapper::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--sem-acento), var(--sem-primario));
+}
+
+#portal-footer-wrapper a {
+  color: #ffffff;
+}
+
+#portal-footer-wrapper .doormat h2 {
+  color: #ffffff;
+  font-size: 1.05rem;
+}
+
+#portal-footer-wrapper .colophon,
+#portal-footer-wrapper .copyright {
+  font-size: 0.875rem;
+  opacity: 0.85;
+}
+
+@media (max-width: 575.98px) {
+  #portal-footer-wrapper {
+    padding: 2.25rem 0.75rem 1.5rem;
+  }
+
+  #portal-footer-wrapper .site-actions ul li {
+    display: block;
+    margin: 0.4rem 0;
+  }
+}
+
+
+/* ==========================================================================
+   14. AJUSTES FINOS PARA MÓVIL
+   ========================================================================== */
+@media (max-width: 575.98px) {
+  .container {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+
+  #content {
+    border-radius: calc(var(--sem-radio) - 6px);
+  }
+
+  #portal-logo img {
+    max-height: 38px;
+  }
+}
+
+/* Respeta a quien prefiere menos animaciones */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   15. PORTADA (inicio) Y FRANJAS CON FOTO POR SECCIÓN
+   --------------------------------------------------------------------------
+   Inicio: foto grande con el título de la intranet (variables --sem-hero-*).
+   Secciones: franja con una foto distinta según la carpeta principal.
+   Para asignar foto a otra sección, copia una línea de "Fotos por sección"
+   cambiando el id de la carpeta (lo que aparece en la dirección web).
+   ========================================================================== */
+#hero {
+  display: none;
+}
+
+/* --- Portada de inicio --- */
+.portaltype-plone-site.frontend #hero {
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(220px, 32vw, 420px);
+  background:
+    linear-gradient(180deg, rgba(var(--sem-primario-rgb), 0.15) 0%, rgba(16, 38, 74, 0.88) 100%),
+    var(--sem-hero-foto) center 60% / cover no-repeat;
+  color: #ffffff;
+}
+
+.portaltype-plone-site.frontend #hero .container {
+  padding-top: 2.5rem;
+  padding-bottom: clamp(1.5rem, 1rem + 2vw, 3rem);
+}
+
+.portaltype-plone-site.frontend #hero .gigantic::before {
+  content: var(--sem-hero-titulo);
+  display: block;
+  font-size: clamp(1.9rem, 1.2rem + 3.2vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+
+.portaltype-plone-site.frontend #hero .gigantic::after {
+  content: var(--sem-hero-subtitulo);
+  display: inline-block;
+  margin-top: 0.85rem;
+  padding: 0.4rem 0.9rem;
+  border-left: 4px solid var(--sem-acento);
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 0 8px 8px 0;
+  font-size: clamp(0.85rem, 0.8rem + 0.3vw, 1.05rem);
+  font-weight: 500;
+}
+
+/* En inicio las migas sobran: el título ya está en la portada */
+.portaltype-plone-site.frontend #portal-breadcrumbs {
+  display: none;
+}
+
+.portaltype-plone-site.frontend #main-container {
+  margin-top: -2.5rem;          /* la tarjeta de contenido "sube" sobre la foto */
+  position: relative;
+}
+
+/* --- Franja con foto en cada sección --- */
+body[class*="section-"].frontend #hero {
+  display: block;
+  height: clamp(90px, 12vw, 160px);
+  background:
+    linear-gradient(90deg, rgba(16, 38, 74, 0.92) 0%, rgba(var(--sem-primario-rgb), 0.35) 100%),
+    var(--sem-seccion-foto, url("../img/fondo-ambulancia-132.webp")) center / cover no-repeat;
+}
+
+/* Fotos por sección (id de la carpeta → foto) */
+.section-emergencias { --sem-seccion-foto: url("../img/fondo-helicoptero.webp"); }
+.section-direccion-del-sistema-de-emergencias-medicas { --sem-seccion-foto: url("../img/fondo-helicoptero.webp"); }
+.section-prueba1 { --sem-seccion-foto: url("../img/fondo-lanchas.webp"); }
+.section-gerencia-medica { --sem-seccion-foto: url("../img/fondo-lanchas.webp"); }
+.section-unidad-de-calidad { --sem-seccion-foto: url("../img/fondo-ambulancia-132.webp"); }
+.section-gerencia-administrativa { --sem-seccion-foto: url("../img/fondo-ambulancia-132.webp"); }
+
+@media (max-width: 575.98px) {
+  .portaltype-plone-site.frontend #main-container {
+    margin-top: -1.5rem;
+  }
+}
+
+
+/* ==========================================================================
+   16. CARRUSEL POR UNIDAD (vista "carrusel" de las carpetas)
+   --------------------------------------------------------------------------
+   Lo genera la plantilla carrusel.pt del paquete. Cada elemento de la carpeta
+   es una tarjeta; la franja de color depende del tipo (--sem-tarjeta-color).
+   Se ve UNA tarjeta a la vez (--sem-tarjeta-ancho: 100%) y avanza sola cada
+   5 s (el tiempo está en carrusel.pt, atributo data-intervalo).
+   ========================================================================== */
+.sem-carrusel {
+  --sem-tarjeta-ancho: 100%;   /* 1 tarjeta visible. Para 2: calc(50% - 8px) */
+  --sem-tarjeta-color: var(--sem-primario);
+  margin-top: 0.5rem;
+}
+
+.sem-carrusel__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.sem-carrusel__conteo {
+  margin: 0;
+  color: var(--sem-texto-suave);
+  font-size: 0.9rem;
+}
+
+.sem-carrusel__flechas {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+}
+
+.sem-carrusel__flecha {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--sem-borde);
+  background: var(--sem-superficie);
+  color: var(--sem-primario);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sem-carrusel__flecha:hover {
+  background: var(--sem-primario);
+  color: #ffffff;
+}
+
+/* La "pista" se desliza de lado y se detiene en cada tarjeta */
+.sem-carrusel__pista {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 4px 4px 10px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;          /* sin barra de desplazamiento: hay flechas y puntos */
+}
+
+.sem-carrusel__pista::-webkit-scrollbar {
+  display: none;
+}
+
+.sem-carrusel__pista:focus-visible {
+  outline: 3px solid rgba(var(--sem-primario-rgb), 0.4);
+  border-radius: var(--sem-radio);
+}
+
+.sem-tarjeta {
+  flex: 0 0 var(--sem-tarjeta-ancho);
+  scroll-snap-align: start;
+  margin: 0;
+}
+
+.sem-tarjeta__enlace {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 220px;
+  background: var(--sem-superficie);
+  border: 1px solid var(--sem-borde);
+  border-radius: var(--sem-radio);
+  box-shadow: var(--sem-sombra);
+  overflow: hidden;
+  color: var(--sem-texto);
+  text-decoration: none !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sem-tarjeta__enlace:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sem-sombra-hover);
+}
+
+/* Franja superior de color con icono y tipo */
+.sem-tarjeta__banda {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  background: linear-gradient(120deg, var(--sem-tarjeta-color), var(--sem-primario-oscuro));
+  color: #ffffff;
+}
+
+.sem-tarjeta__tipo {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sem-tarjeta__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.sem-tarjeta__fecha {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--sem-acento);
+}
+
+.sem-tarjeta__titulo {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sem-tarjeta__desc {
+  font-size: 0.9rem;
+  color: var(--sem-texto-suave);
+}
+
+.sem-tarjeta__mas {
+  margin-top: auto;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--sem-primario);
+}
+
+/* Color de la franja según el tipo de contenido */
+.sem-tarjeta--pagina  { --sem-tarjeta-color: var(--sem-primario); }
+.sem-tarjeta--anuncio { --sem-tarjeta-color: var(--sem-acento); }
+.sem-tarjeta--evento  { --sem-tarjeta-color: #0e7490; }
+.sem-tarjeta--carpeta { --sem-tarjeta-color: #475569; }
+.sem-tarjeta--archivo,
+.sem-tarjeta--enlace  { --sem-tarjeta-color: #6d28d9; }
+
+/* Sombra corta: la pista recorta lo que sale de sus bordes */
+.sem-carrusel .sem-tarjeta__enlace {
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.sem-carrusel .sem-tarjeta__enlace:hover {
+  transform: none;
+  border-color: rgba(var(--sem-primario-rgb), 0.45);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+}
+
+/* Botón de pausa: un poco más pequeño que las flechas */
+.sem-carrusel__pausa {
+  font-size: 0.75rem;
+  letter-spacing: -0.1em;
+}
+
+.sem-carrusel--pausado .sem-carrusel__pausa {
+  background: var(--sem-primario);
+  color: #ffffff;
+}
+
+/* Puntos indicadores (se puede hacer clic en cada uno) */
+.sem-carrusel__puntos {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 0.25rem;
+}
+
+.sem-carrusel__punto {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sem-borde);
+  cursor: pointer;
+  transition: background-color 0.2s ease, width 0.2s ease;
+}
+
+.sem-carrusel__punto:hover {
+  background: rgba(var(--sem-primario-rgb), 0.5);
+}
+
+.sem-carrusel__punto.activo {
+  width: 24px;
+  border-radius: 4px;
+  background: var(--sem-primario);
+}
+
+/* Celular: flechas y pausa un poco más pequeñas; también se desliza con el dedo */
+@media (max-width: 575.98px) {
+  .sem-carrusel__ayuda {
+    display: none;   /* solo "1 de 5", para que no se parta en varias líneas */
+  }
+
+  .sem-carrusel__barra {
+    gap: 0.5rem;
+  }
+
+  .sem-carrusel__flechas {
+    gap: 0.35rem;
+  }
+
+  .sem-carrusel__flecha {
+    width: 34px;
+    height: 34px;
+    font-size: 1.3rem;
+  }
+
+  .sem-carrusel__pausa {
+    font-size: 0.65rem;
+  }
+}
+
+/* ==========================================================================
+   17. PÁGINA DE SESIONES (@@sesiones, solo administradores)
+   --------------------------------------------------------------------------
+   La genera sesiones.pt. Tres tablas: sesiones activas, últimas sesiones y
+   último ingreso de cada usuario.
+   ========================================================================== */
+.sem-sesiones__bloque {
+  margin-top: 1.75rem;
+}
+
+.sem-sesiones__bloque h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.2rem;
+  margin-bottom: 0.25rem;
+}
+
+.sem-sesiones__cuenta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: #15803d;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.sem-sesiones__nota,
+.sem-sesiones__vacio {
+  color: var(--sem-texto-suave);
+  font-size: 0.88rem;
+  margin-bottom: 0.6rem;
+}
+
+.sem-sesiones__actualizar {
+  margin-left: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sem-sesiones__tabla {
+  font-size: 0.9rem;
+  vertical-align: middle;
+}
+
+.sem-sesiones__tabla th {
+  color: var(--sem-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sem-sesiones__tabla small {
+  display: block;
+  color: var(--sem-texto-suave);
+}
+
+.sem-sesiones__pagina {
+  max-width: 220px;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+}
+
+.sem-sesiones__punto {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+}
+
+.sem-sesiones__etiqueta {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(var(--sem-primario-rgb), 0.1);
+  color: var(--sem-primario);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.sem-sesiones__etiqueta--activa {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+
+.sem-sesiones__etiqueta--sin-cierre {
+  background: #f1f5f9;
+  color: var(--sem-texto-suave);
+}
+
+/* Celular: cada fila de las tablas se muestra como una ficha */
+@media (max-width: 575.98px) {
+  .sem-sesiones__tabla thead {
+    display: none;
+  }
+
+  .sem-sesiones__tabla,
+  .sem-sesiones__tabla tbody,
+  .sem-sesiones__tabla tr,
+  .sem-sesiones__tabla td {
+    display: block;
+    width: 100%;
+  }
+
+  .sem-sesiones__tabla tr {
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--sem-borde);
+    border-radius: var(--sem-radio);
+    overflow: hidden;
+  }
+
+  .sem-sesiones__tabla td {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    text-align: right;
+    border-bottom: 1px solid var(--sem-borde);
+  }
+
+  .sem-sesiones__tabla td:last-child {
+    border-bottom: 0;
+  }
+
+  .sem-sesiones__tabla td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--sem-texto-suave);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .sem-sesiones__tabla td[data-label="Usuario"] {
+    display: block;
+    text-align: left;
+    background: var(--sem-fondo, #f3f6fa);
+  }
+
+  .sem-sesiones__tabla td[data-label="Usuario"]::before {
+    content: none;
+  }
+
+  .sem-sesiones__pagina {
+    max-width: none;
+  }
+
+  .sem-sesiones__tabla td:not([data-label="Usuario"]) small {
+    display: inline;
+    margin-left: 0.35rem;
+  }
+}

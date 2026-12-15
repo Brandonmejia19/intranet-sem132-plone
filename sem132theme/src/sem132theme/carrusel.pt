@@ -1,0 +1,159 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:metal="http://xml.zope.org/namespaces/metal"
+      xmlns:tal="http://xml.zope.org/namespaces/tal"
+      xmlns:i18n="http://xml.zope.org/namespaces/i18n"
+      lang="es"
+      metal:use-macro="context/@@main_template/macros/master"
+      i18n:domain="plone">
+<body>
+<metal:content-core fill-slot="content-core">
+<metal:block define-macro="content-core">
+
+  <!-- Vista "Carrusel" (sem132theme/carrusel.pt): una tarjeta a la vez con
+       las páginas, anuncios y eventos de la carpeta.
+       data-intervalo = milisegundos entre cambios automáticos (5000 = 5 s).
+       Pon data-intervalo="0" para quitar el movimiento automático. -->
+  <section class="sem-carrusel" data-sem-carrusel="" data-intervalo="5000"
+           tal:define="tarjetas view/tarjetas"
+           aria-roledescription="carrusel"
+           aria-label="Contenido de la unidad">
+
+    <div class="sem-carrusel__barra" tal:condition="tarjetas">
+      <p class="sem-carrusel__conteo">
+        <span class="sem-carrusel__actual">1</span> de
+        <span tal:content="python: len(tarjetas)">5</span>
+        <span class="sem-carrusel__ayuda"></span>
+      </p>
+      <div class="sem-carrusel__flechas">
+        <button type="button" class="sem-carrusel__flecha" data-dir="-1" aria-label="Anterior">&#8249;</button>
+        <button type="button" class="sem-carrusel__flecha sem-carrusel__pausa" aria-label="Pausar">&#10074;&#10074;</button>
+        <button type="button" class="sem-carrusel__flecha" data-dir="1" aria-label="Siguiente">&#8250;</button>
+      </div>
+    </div>
+
+    <ul class="sem-carrusel__pista" tabindex="0" tal:condition="tarjetas">
+      <li class="sem-tarjeta" tal:repeat="t tarjetas"
+          tal:attributes="class string:sem-tarjeta sem-tarjeta--${t/tipo}">
+        <a class="sem-tarjeta__enlace" tal:attributes="href t/url">
+          <span class="sem-tarjeta__banda">
+            <span class="sem-tarjeta__icono" tal:content="structure t/icono"></span>
+            <span class="sem-tarjeta__tipo" tal:content="t/etiqueta">Página</span>
+          </span>
+          <span class="sem-tarjeta__cuerpo">
+            <span class="sem-tarjeta__fecha" tal:condition="t/fecha" tal:content="t/fecha">fecha</span>
+            <span class="sem-tarjeta__titulo" tal:content="t/titulo">Título</span>
+            <span class="sem-tarjeta__desc" tal:content="t/descripcion">Descripción</span>
+            <span class="sem-tarjeta__mas">Ver más &#8594;</span>
+          </span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sem-carrusel__puntos" tal:condition="tarjetas">
+      <button type="button" class="sem-carrusel__punto" tal:repeat="t tarjetas"
+              tal:attributes="aria-label string:Ir a ${t/titulo}"></button>
+    </div>
+
+    <p class="sem-carrusel__vacio" tal:condition="not:tarjetas">
+      Esta carpeta todavía no tiene contenido.
+    </p>
+  </section>
+
+  <script>
+  (function () {
+    document.querySelectorAll('[data-sem-carrusel]').forEach(function (c) {
+      var pista = c.querySelector('.sem-carrusel__pista');
+      if (!pista) { return; }
+      var tarjetas = pista.querySelectorAll('.sem-tarjeta');
+      var puntos = c.querySelectorAll('.sem-carrusel__punto');
+      var actual = c.querySelector('.sem-carrusel__actual');
+      var pausa = c.querySelector('.sem-carrusel__pausa');
+      var intervalo = Number(c.getAttribute('data-intervalo')) || 0;
+      var total = tarjetas.length;
+      var reloj = null;
+      var pausadoPorUsuario = false;
+
+      function paso() {
+        return tarjetas.length ? tarjetas[0].getBoundingClientRect().width + 16 : 300;
+      }
+      function indice() {
+        return Math.min(total - 1, Math.max(0, Math.round(pista.scrollLeft / paso())));
+      }
+      function ir(i) {
+        i = (i + total) % total;            // después de la última vuelve a la primera
+        pista.scrollTo({ left: i * paso(), behavior: 'smooth' });
+      }
+      function actualizar() {
+        var i = indice();
+        puntos.forEach(function (p, n) {
+          p.classList.toggle('activo', n === i);
+          p.setAttribute('aria-current', n === i ? 'true' : 'false');
+        });
+        if (actual) { actual.textContent = i + 1; }
+      }
+
+      // --- movimiento automático ---
+      function detener() { if (reloj) { clearInterval(reloj); reloj = null; } }
+      function iniciar() {
+        detener();
+        if (intervalo > 0 && total > 1 && !pausadoPorUsuario) {
+          reloj = setInterval(function () { ir(indice() + 1); }, intervalo);
+        }
+      }
+      function reiniciar() { if (reloj) { iniciar(); } }   // tras un cambio manual, espera otros 5 s
+
+      // --- controles manuales ---
+      c.querySelectorAll('[data-dir]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          ir(indice() + Number(b.getAttribute('data-dir')));
+          reiniciar();
+        });
+      });
+      puntos.forEach(function (p, n) {
+        p.addEventListener('click', function () { ir(n); reiniciar(); });
+      });
+      pista.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); ir(indice() + 1); reiniciar(); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); ir(indice() - 1); reiniciar(); }
+      });
+      var ayuda = c.querySelector('.sem-carrusel__ayuda');
+      if (ayuda && intervalo > 0 && total > 1) {
+        ayuda.textContent = '· avanza cada ' + Math.round(intervalo / 1000) + ' s';
+      }
+      if (pausa) {
+        if (!intervalo || total < 2) { pausa.hidden = true; }
+        pausa.addEventListener('click', function () {
+          pausadoPorUsuario = !pausadoPorUsuario;
+          pausa.innerHTML = pausadoPorUsuario ? '&#9654;' : '&#10074;&#10074;';
+          pausa.setAttribute('aria-label', pausadoPorUsuario ? 'Reanudar' : 'Pausar');
+          c.classList.toggle('sem-carrusel--pausado', pausadoPorUsuario);
+          if (pausadoPorUsuario) { detener(); } else { iniciar(); }
+        });
+      }
+
+      // Se detiene mientras el mouse está encima, al tocarlo en el celular
+      // o cuando tiene el foco del teclado; luego sigue solo.
+      c.addEventListener('mouseenter', detener);
+      c.addEventListener('mouseleave', iniciar);
+      c.addEventListener('focusin', detener);
+      c.addEventListener('focusout', function (e) {
+        if (!c.contains(e.relatedTarget)) { iniciar(); }
+      });
+      pista.addEventListener('touchstart', detener, { passive: true });
+      pista.addEventListener('touchend', function () { setTimeout(iniciar, 100); }, { passive: true });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { detener(); } else { iniciar(); }
+      });
+
+      pista.addEventListener('scroll', actualizar, { passive: true });
+      window.addEventListener('resize', function () { ir(indice()); });
+      actualizar();
+      iniciar();
+    });
+  })();
+  </script>
+
+</metal:block>
+</metal:content-core>
+</body>
+</html>
