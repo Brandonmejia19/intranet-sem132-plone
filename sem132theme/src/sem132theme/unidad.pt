@@ -1,0 +1,75 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:metal="http://xml.zope.org/namespaces/metal"
+      xmlns:tal="http://xml.zope.org/namespaces/tal"
+      xmlns:i18n="http://xml.zope.org/namespaces/i18n"
+      lang="es"
+      metal:use-macro="context/@@main_template/macros/master"
+      i18n:domain="plone">
+<body>
+<metal:content-core fill-slot="content-core">
+<metal:block define-macro="content-core">
+
+  <!-- Vista "Página de unidad" (sem132theme/unidad.pt + vistas.py UnidadView).
+       Se elige en la carpeta de la unidad: menú Mostrar > Página de unidad.
+       El carrusel sigue disponible en el mismo menú.
+       Estilos: sección 18 de sem132.css -->
+  <div tal:define="info view/info; noticias view/noticias; eventos view/eventos; contacto view/contacto"
+       tal:attributes="class string:sem-unidad sem-g--${info/gerencia_clave}">
+
+    <p class="sem-unidad__gerencia" tal:condition="info/gerencia">
+      <a class="sem-chip" tal:attributes="href info/gerencia_url"
+         tal:content="info/gerencia">Gerencia Médica</a>
+    </p>
+
+    <nav class="sem-unidad__paginas" tal:define="paginas view/paginas" tal:condition="paginas"
+         aria-label="Páginas de la unidad">
+      <a tal:repeat="p paginas" tal:attributes="href p/url; title p/descripcion" tal:content="p/titulo">Quiénes somos</a>
+    </nav>
+
+    <div class="sem-unidad__rejilla">
+      <div>
+        <section class="sem-bloque">
+          <div class="sem-bloque__cabeza">
+            <h2>Noticias de la unidad</h2>
+            <a tal:condition="noticias" tal:attributes="href view/todas_url">Ver todas &#8594;</a>
+          </div>
+          <div class="sem-noticias">
+            <article tal:repeat="n noticias" tal:attributes="class string:sem-noticia sem-g--${n/gerencia_clave}">
+              <div class="sem-meta"><time tal:content="n/fecha_larga">29 de noviembre de 2026</time></div>
+              <h3 class="sem-noticia__titulo"><a tal:attributes="href n/url" tal:content="n/titulo">Título</a></h3>
+              <p class="sem-noticia__desc" tal:condition="n/descripcion" tal:content="n/descripcion">Descripción</p>
+            </article>
+            <p class="sem-vacio" tal:condition="not:noticias">Esta unidad todavía no ha publicado noticias.</p>
+          </div>
+        </section>
+
+        <section class="sem-bloque">
+          <div class="sem-bloque__cabeza"><h2>Próximos eventos</h2></div>
+          <div class="sem-eventos">
+            <div tal:repeat="e eventos" tal:attributes="class string:sem-evento sem-g--${e/gerencia_clave}">
+              <span class="sem-evento__fecha"><b tal:content="e/dia">15</b><small tal:content="e/mes">dic</small></span>
+              <div>
+                <a class="sem-evento__titulo" tal:attributes="href e/url" tal:content="e/titulo">Evento</a>
+                <span class="sem-hoy" tal:condition="e/es_hoy">HOY</span>
+                <div class="sem-evento__det">
+                  <span tal:content="e/horario">8:00 a.m.</span>
+                  <span tal:condition="e/lugar"> · <span tal:replace="e/lugar">Sala</span></span>
+                </div>
+              </div>
+            </div>
+            <p class="sem-vacio" tal:condition="not:eventos">No hay eventos próximos.</p>
+          </div>
+        </section>
+      </div>
+
+      <aside class="sem-bloque sem-unidad__contacto" tal:condition="contacto">
+        <div class="sem-bloque__cabeza"><h2>Contacto</h2></div>
+        <div tal:content="structure contacto">Datos de contacto</div>
+      </aside>
+    </div>
+  </div>
+
+</metal:block>
+</metal:content-core>
+</body>
+</html>

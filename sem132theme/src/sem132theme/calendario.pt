@@ -1,0 +1,103 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:metal="http://xml.zope.org/namespaces/metal"
+      xmlns:tal="http://xml.zope.org/namespaces/tal"
+      xmlns:i18n="http://xml.zope.org/namespaces/i18n"
+      lang="es"
+      metal:use-macro="context/@@main_template/macros/master"
+      i18n:domain="plone">
+<body>
+<metal:titulo fill-slot="content-title">
+  <h1 class="documentFirstHeading">Calendario de eventos</h1>
+</metal:titulo>
+<metal:desc fill-slot="content-description">
+  <p class="documentDescription">Capacitaciones, reuniones, simulacros y mantenimientos de todas las unidades.</p>
+</metal:desc>
+<metal:content-core fill-slot="content-core">
+<metal:block define-macro="content-core">
+
+  <!-- Calendario de eventos (sem132theme/calendario.pt + vistas.py CalendarioView).
+       Dirección: /@@calendario?mes=2026-12&g=medica&modo=lista
+       Estilos: sección 18 de sem132.css -->
+  <div class="sem-cal" tal:define="nav view/navegacion">
+
+    <div class="sem-cal__barra">
+      <div class="sem-cal__nav">
+        <a class="sem-boton" tal:attributes="href nav/anterior" aria-label="Mes anterior">&#8249;</a>
+        <h2 class="sem-cal__mes" tal:content="view/titulo_mes">Diciembre 2026</h2>
+        <a class="sem-boton" tal:attributes="href nav/siguiente" aria-label="Mes siguiente">&#8250;</a>
+        <a class="sem-boton" tal:attributes="href nav/hoy">Hoy</a>
+      </div>
+      <div class="sem-segmento" role="group" aria-label="Forma de ver">
+        <a tal:attributes="href nav/mes; class python: 'activo' if view.modo == 'mes' else None">Mes</a>
+        <a tal:attributes="href nav/lista; class python: 'activo' if view.modo == 'lista' else None">Lista</a>
+      </div>
+    </div>
+
+    <div class="sem-filtros" role="group" aria-label="Filtrar por gerencia">
+      <a tal:repeat="f view/filtros_cal"
+         tal:attributes="href f/url;
+                         class python: 'sem-filtro sem-g--%s%s' % (f['clave'], ' activo' if f['activo'] else '')">
+        <span class="sem-filtro__punto" tal:condition="python: f['clave'] != 'todas'"></span><span tal:replace="f/nombre">Todas</span>
+      </a>
+    </div>
+
+    <!-- ===== Mes en cuadrícula ===== -->
+    <div class="sem-cal__mes-rejilla" tal:condition="python: view.modo == 'mes'">
+      <div class="sem-cal__nombre" tal:repeat="d view/nombres_dias">
+        <span class="sem-cal__nombre-largo" tal:content="d">Lunes</span>
+        <span class="sem-cal__nombre-corto" tal:content="python: d[:2]">Lu</span>
+      </div>
+      <tal:semana repeat="semana view/semanas">
+        <div tal:repeat="dia semana" tal:attributes="class dia/clases">
+          <span class="sem-cal__num" tal:content="dia/num">1</span>
+          <a tal:repeat="e dia/eventos"
+             tal:attributes="href e/url;
+                             class string:sem-cal__evento sem-g--${e/gerencia_clave};
+                             title string:${e/titulo} — ${e/horario} — ${e/unidad}">
+            <b tal:condition="not:e/continua" tal:content="python: e['horario'].split(' – ')[0]">8:00 a.m.</b>
+            <b tal:condition="e/continua">&#8627;</b>
+            <span tal:replace="e/titulo">Evento</span>
+          </a>
+        </div>
+      </tal:semana>
+    </div>
+
+    <!-- ===== Lista del mes ===== -->
+    <div class="sem-cal__lista" tal:condition="python: view.modo == 'lista'"
+         tal:define="grupos view/lista">
+      <div class="sem-cal__grupo" tal:repeat="g grupos">
+        <h3>
+          <span tal:replace="g/dia">lunes 14</span>
+          <span class="sem-hoy" tal:condition="g/es_hoy">HOY</span>
+          <small tal:content="g/mes">diciembre</small>
+        </h3>
+        <div>
+          <div tal:repeat="e g/eventos" tal:attributes="class string:sem-cal__item sem-g--${e/gerencia_clave}">
+            <span class="sem-cal__hora" tal:content="e/horario">8:00 a.m.</span>
+            <div>
+              <a class="sem-cal__titulo" tal:attributes="href e/url" tal:content="e/titulo">Evento</a>
+              <div class="sem-meta">
+                <a class="sem-chip" tal:condition="e/corto"
+                   tal:attributes="href e/unidad_url; title string:${e/gerencia} · ${e/unidad}"
+                   tal:content="e/corto">Unidad</a>
+                <span tal:condition="e/lugar" tal:content="e/lugar">Lugar</span>
+                <a tal:attributes="href string:${e/url}/ics_view">Agregar a mi calendario</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="sem-vacio" tal:condition="not:grupos">No hay eventos en este mes.</p>
+    </div>
+
+    <div class="sem-leyenda">
+      <span class="sem-g--direccion"><i></i>Dirección</span>
+      <span class="sem-g--medica"><i></i>Gerencia Médica</span>
+      <span class="sem-g--admin"><i></i>Gerencia Administrativa</span>
+    </div>
+  </div>
+
+</metal:block>
+</metal:content-core>
+</body>
+</html>

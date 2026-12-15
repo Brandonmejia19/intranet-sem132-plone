@@ -1,0 +1,65 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:metal="http://xml.zope.org/namespaces/metal"
+      xmlns:tal="http://xml.zope.org/namespaces/tal"
+      xmlns:i18n="http://xml.zope.org/namespaces/i18n"
+      lang="es"
+      metal:use-macro="context/@@main_template/macros/master"
+      i18n:domain="plone">
+<body>
+<metal:titulo fill-slot="content-title">
+  <h1 class="documentFirstHeading">Noticias y anuncios</h1>
+</metal:titulo>
+<metal:desc fill-slot="content-description">
+  <p class="documentDescription">Todo lo publicado por las unidades, del más reciente al más antiguo.</p>
+</metal:desc>
+<metal:content-core fill-slot="content-core">
+<metal:block define-macro="content-core">
+
+  <!-- Noticias de todas las unidades (sem132theme/noticias.pt + vistas.py NoticiasView).
+       Dirección: /@@noticias?g=medica  o  /@@noticias?unidad=<ruta de la carpeta>
+       Estilos: sección 18 de sem132.css -->
+  <div class="sem-noticias-pagina" tal:define="noticias view/noticias">
+
+    <div class="sem-filtros" role="group" aria-label="Filtrar por gerencia">
+      <a tal:repeat="f view/filtros_not"
+         tal:attributes="href f/url;
+                         class python: 'sem-filtro sem-g--%s%s' % (f['clave'], ' activo' if f['activo'] and not view.unidad else '')">
+        <span class="sem-filtro__punto" tal:condition="python: f['clave'] != 'todas'"></span><span tal:replace="f/nombre">Todas</span>
+      </a>
+    </div>
+
+    <form class="sem-noticias-pagina__unidad" method="get"
+          tal:attributes="action string:${view/portal_url}/@@noticias">
+      <input type="hidden" name="g" tal:condition="view/gerencia" tal:attributes="value view/gerencia" />
+      <label for="sem-unidad">Unidad:</label>
+      <select id="sem-unidad" name="unidad" onchange="this.form.submit()">
+        <option value="">Todas las unidades</option>
+        <optgroup tal:repeat="grupo view/opciones_unidad" tal:attributes="label grupo/nombre">
+          <option tal:repeat="u grupo/unidades"
+                  tal:attributes="value u/ruta; selected python: 'selected' if u['elegida'] else None"
+                  tal:content="u/nombre">Unidad</option>
+        </optgroup>
+      </select>
+      <noscript><button type="submit" class="sem-boton">Filtrar</button></noscript>
+    </form>
+
+    <div class="sem-noticias-pagina__rejilla">
+      <article tal:repeat="n noticias" tal:attributes="class string:sem-noticia-tarjeta sem-g--${n/gerencia_clave}">
+        <div class="sem-meta">
+          <a class="sem-chip" tal:condition="n/corto"
+             tal:attributes="href n/unidad_url; title string:${n/gerencia} · ${n/unidad}"
+             tal:content="n/corto">Unidad</a>
+          <time tal:content="n/fecha_corta">7 dic.</time>
+        </div>
+        <h2 class="sem-noticia__titulo"><a tal:attributes="href n/url" tal:content="n/titulo">Título</a></h2>
+        <p class="sem-noticia__desc" tal:condition="n/descripcion" tal:content="n/descripcion">Descripción</p>
+        <span class="sem-noticia__gerencia" tal:content="n/gerencia">Gerencia</span>
+      </article>
+    </div>
+    <p class="sem-vacio" tal:condition="not:noticias">No hay noticias con ese filtro.</p>
+  </div>
+
+</metal:block>
+</metal:content-core>
+</body>
+</html>

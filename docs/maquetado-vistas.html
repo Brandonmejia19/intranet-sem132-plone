@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquetado — Intranet SEM 132 (propuesta de vistas)</title>
+<!--
+  MAQUETADO ESTÁTICO (no es Plone). Sirve para acordar cómo deben verse las vistas
+  antes de programarlas en el tema sem132theme. Ábrelo con doble clic en el navegador.
+  Colores = los mismos de la sección 1 de sem132.css. Datos = demo/contenido_demo.py.
+  "Hoy" está fijado al 14 de diciembre de 2026.
+-->
+<style>
+:root{
+  --sem-primario:#1b3c71; --sem-primario-oscuro:#10264a; --sem-acento:#d7263d;
+  --sem-fondo:#f3f6fa; --sem-superficie:#fff; --sem-texto:#0f172a; --sem-texto-suave:#5b6b80;
+  --sem-borde:#e2e8f0; --sem-pie-fondo:#0d1b33; --sem-pie-texto:#c3cfdd;
+  --sem-radio:18px; --sem-radio-control:12px;
+  --sem-sombra:0 1px 2px rgba(15,23,42,.04),0 12px 32px rgba(15,23,42,.06);
+  --sem-sombra-hover:0 4px 10px rgba(15,23,42,.06),0 20px 44px rgba(15,23,42,.12);
+  --sem-ancho:1240px;
+  /* NUEVO: un color por gerencia, para saber de dónde viene cada noticia/evento */
+  --g-direccion:#1b3c71; --g-direccion-claro:#e6edf8;
+  --g-medica:#c81e3a;    --g-medica-claro:#fde8eb;
+  --g-admin:#0f766e;     --g-admin-claro:#dcf3f0;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--sem-fondo);color:var(--sem-texto);line-height:1.5}
+a{color:var(--sem-primario);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+.contenedor{max-width:var(--sem-ancho);margin:0 auto;padding:0 20px}
+
+/* --- barra del maquetado (no es parte del diseño) --- */
+.maq{background:#fff7d6;border-bottom:1px solid #f0d77a;font-size:.85rem}
+.maq .contenedor{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:8px;padding-bottom:8px}
+.maq strong{margin-right:6px}
+.maq button{border:1px solid #d9b93f;background:#fff;border-radius:999px;padding:4px 12px}
+.maq button.activo{background:#3d3000;color:#fff;border-color:#3d3000}
+.maq label{margin-left:auto;display:flex;gap:6px;align-items:center}
+
+/* --- cabecera --- */
+.franja{height:4px;background:var(--sem-acento)}
+header.cab{background:var(--sem-superficie);border-bottom:1px solid var(--sem-borde)}
+.cab .contenedor{display:flex;align-items:center;gap:16px;padding-top:12px;padding-bottom:12px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;color:var(--sem-primario)}
+.logo .marca{width:48px;height:48px;border-radius:12px;background:var(--sem-primario);color:#fff;display:grid;place-items:center;font-size:.95rem}
+.logo small{display:block;font-weight:500;color:var(--sem-texto-suave);font-size:.78rem}
+.buscar{margin-left:auto;flex:0 1 320px}
+.buscar input{width:100%;padding:10px 14px;border:1px solid var(--sem-borde);border-radius:var(--sem-radio-control);background:var(--sem-fondo)}
+.entrar{padding:9px 16px;border-radius:var(--sem-radio-control);background:var(--sem-primario);color:#fff;font-weight:600}
+nav.menu{background:var(--sem-primario)}
+nav.menu ul{list-style:none;margin:0 auto;padding:0 20px;max-width:var(--sem-ancho);display:flex;flex-wrap:wrap}
+nav.menu a{display:block;color:#fff;padding:12px 16px;font-weight:500;font-size:.95rem}
+nav.menu a:hover,nav.menu a.activo{background:var(--sem-primario-oscuro);text-decoration:none}
+nav.menu .punto{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+
+/* --- comunes --- */
+main{padding:24px 0 48px}
+.tarjeta{background:var(--sem-superficie);border-radius:var(--sem-radio);box-shadow:var(--sem-sombra);padding:22px}
+.titulo-bloque{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.titulo-bloque h2{margin:0;font-size:1.2rem}
+.titulo-bloque a{font-size:.9rem;font-weight:600}
+.migas{font-size:.85rem;color:var(--sem-texto-suave);margin-bottom:14px}
+h1{margin:0 0 6px;font-size:1.8rem}
+.sub{color:var(--sem-texto-suave);margin:0 0 20px}
+
+/* Etiqueta de unidad (NUEVO): color de la gerencia + nombre corto de la unidad */
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.g-direccion{--g:var(--g-direccion);--g-claro:var(--g-direccion-claro)}
+.g-medica{--g:var(--g-medica);--g-claro:var(--g-medica-claro)}
+.g-admin{--g:var(--g-admin);--g-claro:var(--g-admin-claro)}
+.chip{color:var(--g);background:var(--g-claro)}
+
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filtro{border:1px solid var(--sem-borde);background:#fff;border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:500;color:var(--sem-texto)}
+.filtro.activo{background:var(--sem-texto);border-color:var(--sem-texto);color:#fff}
+.filtro .punto{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--g,#94a3b8)}
+.vacio{color:var(--sem-texto-suave);padding:20px 0}
+
+/* --- INICIO --- */
+.hero{position:relative;border-radius:var(--sem-radio);overflow:hidden;color:#fff;
+  background:linear-gradient(110deg,rgba(16,38,74,.95) 0%,rgba(27,60,113,.85) 55%,rgba(27,60,113,.55) 100%),
+  repeating-linear-gradient(45deg,#2a4f8c 0 14px,#244780 14px 28px);padding:28px 30px;margin-bottom:20px}
+.hero h1{font-size:1.65rem}
+.hero p{margin:0;max-width:640px;color:#dbe5f3}
+.hero .hoy{margin-top:14px;display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;font-size:.85rem}
+.accesos{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.acceso{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;box-shadow:var(--sem-sombra);padding:14px 16px;color:var(--sem-texto);font-weight:600;font-size:.92rem}
+.acceso:hover{box-shadow:var(--sem-sombra-hover);text-decoration:none}
+.acceso .ico{width:38px;height:38px;border-radius:10px;background:var(--g-direccion-claro);color:var(--sem-primario);display:grid;place-items:center;flex:none}
+.acceso small{display:block;color:var(--sem-texto-suave);font-weight:400;font-size:.78rem}
+.aviso{display:flex;gap:12px;align-items:flex-start;background:#fff;border-left:5px solid var(--sem-acento);border-radius:12px;padding:14px 18px;box-shadow:var(--sem-sombra);margin-bottom:20px;font-size:.92rem}
+.aviso b{color:var(--sem-acento)}
+.aviso .cerrar{margin-left:auto;border:0;background:none;color:var(--sem-texto-suave);font-size:1.2rem;line-height:1}
+.rejilla-inicio{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;align-items:start}
+
+/* noticias */
+.destacada{display:grid;grid-template-columns:200px 1fr;gap:18px;padding-bottom:18px;margin-bottom:6px;border-bottom:1px solid var(--sem-borde)}
+.destacada .img{border-radius:14px;min-height:140px;background:linear-gradient(135deg,var(--g),color-mix(in srgb,var(--g) 55%,#000));display:grid;place-items:center;color:#fff;font-weight:700;font-size:.85rem;text-align:center;padding:10px}
+.destacada h3{margin:8px 0 6px;font-size:1.2rem;line-height:1.3}
+.destacada p{margin:0;color:var(--sem-texto-suave);font-size:.93rem}
+.noticia{display:grid;grid-template-columns:4px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--sem-borde)}
+.noticia:last-child{border-bottom:0}
+.noticia .barra{background:var(--g);border-radius:4px}
+.noticia h3{margin:6px 0 2px;font-size:1rem;line-height:1.35}
+.noticia h3 a{color:var(--sem-texto)}
+.noticia p{margin:0;font-size:.88rem;color:var(--sem-texto-suave)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.8rem;color:var(--sem-texto-suave)}
+
+/* mini calendario */
+.mini-cal .cab-cal{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mini-cal .cab-cal b{text-transform:capitalize}
+.mini-cal .flecha{border:1px solid var(--sem-borde);background:#fff;border-radius:8px;width:30px;height:30px}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.dias .nom{font-size:.7rem;font-weight:700;color:var(--sem-texto-suave);text-transform:uppercase;padding:4px 0}
+.dia{position:relative;border:0;background:none;border-radius:10px;padding:6px 0 12px;font-size:.88rem;color:var(--sem-texto)}
+.dia:hover{background:var(--sem-fondo)}
+.dia.fuera{color:#c0c8d4}
+.dia.hoy{background:var(--sem-primario);color:#fff;font-weight:700}
+.dia.sel{outline:2px solid var(--sem-acento)}
+.dia .puntos{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:2px}
+.dia .puntos i{width:5px;height:5px;border-radius:50%;background:var(--g)}
+.dia.hoy .puntos i{background:#fff}
+.leyenda{display:flex;flex-wrap:wrap;gap:10px;font-size:.75rem;color:var(--sem-texto-suave);margin:10px 0 4px}
+.leyenda span{display:flex;align-items:center;gap:5px}
+.leyenda i{width:8px;height:8px;border-radius:50%;background:var(--g)}
+.evs{margin-top:12px;border-top:1px solid var(--sem-borde);padding-top:6px}
+.ev{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--sem-borde)}
+.ev:last-child{border-bottom:0}
+.ev .fecha{border-radius:12px;background:var(--g-claro);color:var(--g);text-align:center;padding:6px 0;line-height:1.1;align-self:start}
+.ev .fecha b{display:block;font-size:1.25rem}
+.ev .fecha small{font-size:.68rem;font-weight:700;text-transform:uppercase}
+.ev h4{margin:0 0 3px;font-size:.92rem;line-height:1.3}
+.ev h4 a{color:var(--sem-texto)}
+.ev .det{font-size:.78rem;color:var(--sem-texto-suave);margin-bottom:5px}
+.etiqueta-hoy{background:var(--sem-acento);color:#fff;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:4px;vertical-align:middle}
+
+.unidades{margin-top:20px}
+.cols-g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.col-g{border-top:4px solid var(--g);background:#fff;border-radius:14px;box-shadow:var(--sem-sombra);padding:16px 18px}
+.col-g h3{margin:0 0 8px;font-size:1rem;color:var(--g)}
+.col-g ul{margin:0;padding:0;list-style:none;font-size:.88rem}
+.col-g li{padding:5px 0;border-bottom:1px dashed var(--sem-borde)}
+.col-g li:last-child{border-bottom:0}
+
+/* --- CALENDARIO COMPLETO --- */
+.cal-barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-barra .nav-mes{display:flex;gap:8px;align-items:center}
+.cal-barra .nav-mes b{font-size:1.25rem;min-width:190px;text-align:center;text-transform:capitalize}
+.btn{border:1px solid var(--sem-borde);background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;font-size:.88rem;color:var(--sem-texto)}
+.btn.prim{background:var(--sem-primario);border-color:var(--sem-primario);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--sem-borde);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 14px;font-weight:600;font-size:.88rem}
+.seg button.activo{background:var(--sem-texto);color:#fff}
+.mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--sem-borde);border-left:1px solid var(--sem-borde);border-radius:12px;overflow:hidden}
+.mes .nom{background:var(--sem-fondo);font-size:.75rem;font-weight:700;text-transform:uppercase;color:var(--sem-texto-suave);padding:8px;border-right:1px solid var(--sem-borde);border-bottom:1px solid var(--sem-borde)}
+.celda{min-height:112px;padding:6px;border-right:1px solid var(--sem-borde);border-bottom:1px solid var(--sem-borde);background:#fff}
+.celda.fuera{background:#fafbfd;color:#b3bdca}
+.celda .num{font-size:.82rem;font-weight:600;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%}
+.celda.hoy .num{background:var(--sem-primario);color:#fff}
+.celda.finde{background:#fbfcfe}
+.ev-chip{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--g);background:var(--g-claro);color:var(--sem-texto);border-radius:6px;padding:3px 6px;margin-top:4px;font-size:.74rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-chip b{color:var(--g)}
+.lista-cal .dia-grupo{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--sem-borde)}
+.lista-cal .dia-grupo h3{margin:0;font-size:.95rem;text-transform:capitalize}
+.lista-cal .dia-grupo h3 small{display:block;color:var(--sem-texto-suave);font-weight:500}
+.lista-cal .item{display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+.lista-cal .hora{font-variant-numeric:tabular-nums;font-size:.85rem;font-weight:600;min-width:96px;color:var(--sem-texto-suave)}
+.panel{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.panel.abierto{display:flex}
+.panel .caja{background:#fff;border-radius:var(--sem-radio);max-width:520px;width:100%;overflow:hidden;box-shadow:var(--sem-sombra-hover)}
+.panel .caja .top{background:var(--g);color:#fff;padding:18px 22px}
+.panel .caja .top h3{margin:8px 0 0;font-size:1.2rem}
+.panel .caja .top .chip{background:rgba(255,255,255,.18);color:#fff}
+.panel .caja .cuerpo{padding:18px 22px}
+.panel dl{display:grid;grid-template-columns:90px 1fr;gap:6px 12px;margin:0 0 16px;font-size:.9rem}
+.panel dt{color:var(--sem-texto-suave)}
+.panel dd{margin:0;font-weight:500}
+.panel .acciones{display:flex;gap:8px;flex-wrap:wrap}
+
+/* --- NOTICIAS --- */
+.rejilla-not{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card-not{background:#fff;border-radius:var(--sem-radio);box-shadow:var(--sem-sombra);overflow:hidden;display:flex;flex-direction:column}
+.card-not:hover{box-shadow:var(--sem-sombra-hover)}
+.card-not .banda{height:6px;background:var(--g)}
+.card-not .cuerpo{padding:16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card-not h3{margin:0;font-size:1.02rem;line-height:1.35}
+.card-not h3 a{color:var(--sem-texto)}
+.card-not p{margin:0;font-size:.88rem;color:var(--sem-texto-suave);flex:1}
+.selector{padding:7px 12px;border:1px solid var(--sem-borde);border-radius:10px;background:#fff;font:inherit;font-size:.88rem}
+
+/* --- UNIDAD --- */
+.cab-unidad{border-radius:var(--sem-radio);padding:24px 28px;color:#fff;background:linear-gradient(110deg,var(--g),color-mix(in srgb,var(--g) 60%,#000));margin-bottom:18px}
+.cab-unidad .chip{background:rgba(255,255,255,.18);color:#fff}
+.cab-unidad h1{margin:10px 0 4px}
+.cab-unidad p{margin:0;opacity:.9}
+.pestanas{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--sem-borde);margin-bottom:18px}
+.pestanas a{padding:10px 14px;font-weight:600;font-size:.92rem;color:var(--sem-texto-suave);border-bottom:3px solid transparent}
+.pestanas a.activo{color:var(--g-medica);border-color:var(--g-medica)}
+.rejilla-unidad{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;align-items:start}
+.contacto li{padding:6px 0;border-bottom:1px solid var(--sem-borde);font-size:.9rem;list-style:none}
+.contacto{padding:0;margin:0}
+
+/* --- notas de implementación --- */
+.nota{display:none;background:#fffbea;border:1px dashed #d9b93f;border-radius:12px;padding:10px 14px;font-size:.82rem;color:#5c4a00;margin:10px 0}
+.con-notas .nota{display:block}
+.nota b{color:#3d3000}
+.nota code{background:#fff3c4;padding:0 4px;border-radius:4px}
+
+footer{background:var(--sem-pie-fondo);color:var(--sem-pie-texto);padding:28px 0;font-size:.88rem}
+footer .contenedor{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between}
+
+.vista{display:none}.vista.activa{display:block}
+
+@media (max-width:991px){
+  .rejilla-inicio,.rejilla-unidad{grid-template-columns:1fr}
+  .accesos{grid-template-columns:repeat(2,1fr)}
+  .cols-g{grid-template-columns:1fr}
+  .rejilla-not{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .buscar{display:none}
+}
+@media (max-width:640px){
+  .rejilla-not{grid-template-columns:1fr}
+  .destacada{grid-template-columns:1fr}
+  .destacada .img{min-height:100px}
+  .celda{min-height:64px;padding:3px}
+  .ev-chip{font-size:0;padding:0;height:6px;border-left:0;background:var(--g)}
+  .lista-cal .dia-grupo{grid-template-columns:1fr;gap:4px}
+  .hero{padding:22px}
+  nav.menu a{padding:10px 12px;font-size:.88rem}
+}
+</style>
+</head>
+<body class="con-notas">
+
+<div class="maq"><div class="contenedor">
+  <strong>Maquetado — ver vista:</strong>
+  <button data-ir="inicio" class="activo">1. Inicio</button>
+  <button data-ir="calendario">2. Calendario de eventos</button>
+  <button data-ir="noticias">3. Noticias</button>
+  <button data-ir="unidad">4. Página de una unidad</button>
+  <label><input type="checkbox" id="verNotas" checked> Mostrar notas de implementación</label>
+</div></div>
+
+<div class="franja"></div>
+<header class="cab"><div class="contenedor">
+  <a class="logo" href="#" data-ir="inicio"><span class="marca">132</span><span>Intranet SEM 132<small>Sistema de Emergencias Médicas · Ministerio de Salud</small></span></a>
+  <div class="buscar"><input type="search" placeholder="Buscar documentos, noticias, unidades…"></div>
+  <a class="entrar" href="#">Entrar</a>
+</div></header>
+<nav class="menu"><ul>
+  <li><a href="#" data-ir="inicio" class="activo">Inicio</a></li>
+  <li><a href="#"><span class="punto" style="background:#9db7e3"></span>Dirección</a></li>
+  <li><a href="#"><span class="punto" style="background:#f59aaa"></span>Gerencia Médica</a></li>
+  <li><a href="#"><span class="punto" style="background:#7fd6c9"></span>Gerencia Administrativa</a></li>
+  <li><a href="#" data-ir="noticias">Noticias</a></li>
+  <li><a href="#" data-ir="calendario">Calendario</a></li>
+</ul></nav>
+
+<main><div class="contenedor">
+
+<!-- =============================== 1. INICIO =============================== -->
+<section class="vista activa" id="v-inicio">
+  <div class="hero">
+    <h1>Bienvenido a la Intranet SEM 132</h1>
+    <p>Espacio único de consulta interna para el personal operativo y administrativo de la Dirección del Sistema de Emergencias Médicas.</p>
+    <span class="hoy">📅 Hoy, lunes 14 de diciembre · <b id="eventosHoy"></b></span>
+  </div>
+  <div class="nota"><b>Antes:</b> la portada era una página con texto largo + avisos + dos listados simples (noticias sin unidad y eventos con fecha en inglés «Dec 15, 2026 08:00 AM (America/El_Salvador)»). <b>Ahora:</b> bienvenida corta, accesos rápidos, aviso destacado, noticias con su unidad y calendario. Se hace con una vista nueva <code>@@inicio-sem</code> en el tema (inicio.py + inicio.pt) asignada como vista del sitio; el texto de bienvenida sigue editándose desde Plone.</div>
+
+  <div class="accesos">
+    <a class="acceso" href="#"><span class="ico">📘</span><span>Normativa y MOF<small>Manuales y acuerdos vigentes</small></span></a>
+    <a class="acceso" href="#"><span class="ico">☎️</span><span>Directorio<small>Extensiones y correos</small></span></a>
+    <a class="acceso" href="#"><span class="ico">📝</span><span>Formularios<small>De todas las unidades</small></span></a>
+    <a class="acceso" href="#"><span class="ico">🛠️</span><span>Soporte informático<small>Reportar un problema</small></span></a>
+  </div>
+
+  <div class="aviso" id="aviso">
+    <span>📢</span>
+    <div><b>Aviso importante:</b> ya está disponible el MOF oficial 2026 (Acuerdo n.º 35) en la sección Institucional. <a href="#">Consultar</a></div>
+    <button class="cerrar" aria-label="Ocultar aviso" onclick="this.parentNode.hidden=true">×</button>
+  </div>
+
+  <div class="rejilla-inicio">
+    <div class="tarjeta">
+      <div class="titulo-bloque"><h2>Últimas noticias</h2><a href="#" data-ir="noticias">Ver todas →</a></div>
+      <div class="filtros" id="filtrosInicio"></div>
+      <div id="listaInicio"></div>
+      <div class="nota"><b>¿Cómo se sabe la unidad?</b> Por la carpeta donde está la noticia (ej. <code>/gerencia-medica/unidad-de-formacion-continua/anuncio</code>): la vista sube por las carpetas padre y toma el nombre de la unidad y su gerencia. <b>No hay que llenar ningún campo nuevo.</b> El color sale de la gerencia: azul = Dirección, rojo = Gerencia Médica, verde = Gerencia Administrativa.</div>
+    </div>
+
+    <div class="tarjeta mini-cal" id="miniCal">
+      <div class="titulo-bloque"><h2>Calendario</h2><a href="#" data-ir="calendario">Ver mes completo →</a></div>
+      <div class="cab-cal">
+        <button class="flecha" data-mini="-1" aria-label="Mes anterior">‹</button>
+        <b id="miniTitulo"></b>
+        <button class="flecha" data-mini="1" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="dias" id="miniDias"></div>
+      <div class="leyenda">
+        <span class="g-direccion"><i></i>Dirección</span>
+        <span class="g-medica"><i></i>G. Médica</span>
+        <span class="g-admin"><i></i>G. Administrativa</span>
+      </div>
+      <div class="evs">
+        <div class="titulo-bloque" style="margin:8px 0 0"><h2 style="font-size:1rem" id="evsTitulo">Próximos eventos</h2></div>
+        <div id="miniLista"></div>
+      </div>
+      <div class="nota">Clic en un día = muestra los eventos de ese día abajo. Los puntos de color dicen de qué gerencia es cada evento. Datos: catálogo de Plone (<code>portal_type="Event"</code>), sin instalar complementos.</div>
+    </div>
+  </div>
+
+  <div class="unidades">
+    <div class="titulo-bloque"><h2>Unidades</h2></div>
+    <div class="cols-g" id="colsUnidades"></div>
+  </div>
+</section>
+
+<!-- =============================== 2. CALENDARIO =============================== -->
+<section class="vista" id="v-calendario">
+  <div class="migas">Inicio › Calendario de eventos</div>
+  <h1>Calendario de eventos</h1>
+  <p class="sub">Capacitaciones, reuniones, simulacros y mantenimientos de todas las unidades.</p>
+  <div class="tarjeta">
+    <div class="cal-barra">
+      <div class="nav-mes">
+        <button class="btn" data-mes="-1">‹</button>
+        <b id="calTitulo"></b>
+        <button class="btn" data-mes="1">›</button>
+        <button class="btn" id="btnHoy">Hoy</button>
+      </div>
+      <div class="seg" id="modoCal"><button data-modo="mes" class="activo">Mes</button><button data-modo="lista">Lista</button></div>
+    </div>
+    <div class="filtros" id="filtrosCal"></div>
+    <div id="calCuerpo"></div>
+    <div class="nota">Vista nueva <code>@@calendario</code> (calendario.py + calendario.pt). Mes en cuadrícula en escritorio; en celular los eventos se ven como barras de color y conviene usar «Lista». Clic en un evento = ficha con lugar, hora, unidad y botón «Agregar a mi calendario» (archivo .ics que Plone ya genera en <code>evento/ics_view</code>).</div>
+  </div>
+</section>
+
+<!-- =============================== 3. NOTICIAS =============================== -->
+<section class="vista" id="v-noticias">
+  <div class="migas">Inicio › Noticias</div>
+  <h1>Noticias y anuncios</h1>
+  <p class="sub">Todo lo publicado por las unidades, del más reciente al más antiguo.</p>
+  <div class="filtros" id="filtrosNot"></div>
+  <div style="margin:-4px 0 18px;display:flex;gap:10px;flex-wrap:wrap">
+    <select class="selector" id="selUnidad"><option value="">Todas las unidades</option></select>
+  </div>
+  <div class="rejilla-not" id="rejillaNot"></div>
+  <div class="nota">Vista <code>@@noticias</code>: los filtros funcionan con la ruta (<code>path</code>) en el catálogo, así cada unidad puede tener su enlace directo, ej. <code>@@noticias?unidad=unidad-de-informatica</code>.</div>
+</section>
+
+<!-- =============================== 4. UNIDAD =============================== -->
+<section class="vista" id="v-unidad">
+  <div class="migas">Inicio › Gerencia Médica › Unidad de Formación Continua</div>
+  <div class="cab-unidad g-medica">
+    <span class="chip">Gerencia Médica</span>
+    <h1>Unidad de Formación Continua</h1>
+    <p>Capacitación y recertificación del personal de atención prehospitalaria.</p>
+  </div>
+  <div class="pestanas"><a href="#" class="activo">Resumen</a><a href="#">Quiénes somos</a><a href="#">Documentos y formularios</a><a href="#">Contacto</a></div>
+  <div class="rejilla-unidad">
+    <div class="tarjeta">
+      <div class="titulo-bloque"><h2>Noticias de la unidad</h2><a href="#" data-ir="noticias">Ver todas →</a></div>
+      <div id="listaUnidad"></div>
+      <div class="titulo-bloque" style="margin-top:20px"><h2>Próximos eventos de la unidad</h2></div>
+      <div id="evsUnidad"></div>
+    </div>
+    <div class="tarjeta">
+      <div class="titulo-bloque"><h2>Contacto</h2></div>
+      <ul class="contacto">
+        <li><b>Jefatura:</b> Jefe de la Unidad de Formación Continua</li>
+        <li><b>Extensión:</b> 1203</li>
+        <li><b>Correo:</b> formacion@sem132.demo</li>
+        <li><b>Horario:</b> Lunes a viernes, 7:30 a.m. a 3:30 p.m.</li>
+      </ul>
+      <div class="titulo-bloque" style="margin-top:18px"><h2>Documentos frecuentes</h2></div>
+      <ul class="contacto">
+        <li><a href="#">📄 Plan de capacitación 2027</a></li>
+        <li><a href="#">📄 Ficha de inscripción a cursos</a></li>
+        <li><a href="#">📄 Registro de recertificaciones</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="nota">Esta vista reemplazaría o acompañaría al carrusel actual de cada unidad: la cabecera toma el color de su gerencia automáticamente, y abajo muestra solo las noticias y eventos de esa carpeta. El carrusel puede quedarse como opción en el menú «Mostrar».</div>
+</section>
+
+</div></main>
+
+<footer><div class="contenedor">
+  <div><b style="color:#fff">Dirección del Sistema de Emergencias Médicas — SEM 132</b><br>Ministerio de Salud · Uso interno</div>
+  <div>Soporte: Unidad de Informática · ext. 1304</div>
+</div></footer>
+
+<div class="panel" id="panel" role="dialog" aria-modal="true"><div class="caja" id="panelCaja"></div></div>
+
+<script>
+/* ------------------------------------------------------------------ DATOS
+   Sacados de demo/contenido_demo.py. g = gerencia (direccion | medica | admin) */
+var GER = {direccion:"Dirección", medica:"Gerencia Médica", admin:"Gerencia Administrativa"};
+var U = [
+ ["direccion","Unidad de Proyectos y Cooperación","Proyectos y Cooperación"],
+ ["direccion","Unidad Jurídica","Jurídica"],
+ ["direccion","Unidad de Calidad","Calidad"],
+ ["direccion","Unidad de Cumplimiento","Cumplimiento"],
+ ["direccion","Unidad de Planificación y Sistema de Gestión","Planificación"],
+ ["direccion","Unidad de Auditoría Interna","Auditoría Interna"],
+ ["medica","Unidad de Gestión de Emergencias Médicas","Gestión de Emergencias"],
+ ["medica","Unidad Operativa de Emergencias Médicas","Operativa"],
+ ["medica","Unidad de Formación Continua","Formación Continua"],
+ ["medica","Unidad de Gestión Sanitaria","Gestión Sanitaria"],
+ ["admin","Unidad Financiera Institucional (UFI)","UFI"],
+ ["admin","Unidad de Compras Públicas","Compras Públicas"],
+ ["admin","Unidad de Recursos Humanos","Recursos Humanos"],
+ ["admin","Unidad de Informática","Informática"],
+ ["admin","Unidad de Infraestructura, Mantenimiento y Servicios Generales","Infraestructura"],
+ ["admin","Unidad de Conservación y Mantenimiento de Flota","Flota"],
+ ["admin","Unidad de Gestión Documental","Gestión Documental"]
+];
+// [unidad(índice), título, descripción, fecha]
+var NOT = [
+ [13,"Nueva Intranet SEM 132 en fase de pruebas","Esta intranet reúne documentos, avisos y accesos de todas las unidades.","2026-12-07"],
+ [15,"Estado de la flota: 94 % de ambulancias disponibles","Reporte semanal de disponibilidad de ambulancias (dato de ejemplo).","2026-12-07"],
+ [7,"Plan de cobertura para las fiestas de fin de año","Distribución reforzada de ambulancias del 20 de diciembre al 2 de enero.","2026-12-06"],
+ [6,"Nuevo protocolo de clasificación de llamadas en el CCSEM","Desde el 15 de diciembre se aplica la versión 2 del protocolo de clasificación.","2026-12-05"],
+ [5,"Seguimiento de recomendaciones pendientes","Las unidades con recomendaciones abiertas deben enviar evidencias antes del 19 de diciembre.","2026-12-04"],
+ [14,"Inventario anual de activo fijo","Entre el 14 y el 18 de diciembre se verificarán los bienes de todas las áreas.","2026-12-04"],
+ [3,"Recordatorio: declaración de conflicto de interés","El personal que participa en compras debe actualizar su declaración antes del 20 de diciembre.","2026-12-03"],
+ [0,"Nueva convocatoria de cooperación para equipamiento de ambulancias","Las unidades pueden enviar sus necesidades de equipamiento hasta el 18 de diciembre.","2026-12-02"],
+ [10,"Cierre del ejercicio fiscal 2026: fechas límite","Las solicitudes de pago se reciben hasta el 16 de diciembre.","2026-12-02"],
+ [1,"Plazo para enviar convenios a revisión antes del cierre de año","Los convenios que deban firmarse en diciembre se reciben hasta el día 12.","2026-12-01"],
+ [9,"Calendario de abastecimiento a bases operativas, diciembre","Las bases deben enviar su requerimiento de insumos cada lunes antes de las 10:00 a.m.","2026-12-01"],
+ [12,"Evaluación del desempeño del segundo semestre","Las jefaturas deben completar las evaluaciones antes del 19 de diciembre.","2026-12-01"],
+ [4,"Formulación del Plan Anual Operativo 2027","Cada unidad debe cargar su PAO 2027 en la plantilla institucional antes del 15 de diciembre.","2026-11-30"],
+ [8,"Inscripciones abiertas: soporte vital básico para la comunidad","Curso gratuito para promotores de salud del Primer Nivel de Atención.","2026-11-29"],
+ [11,"Planificación Anual de Compras 2027","Las unidades deben enviar sus requerimientos de compra para 2027 antes del 18 de diciembre.","2026-11-28"],
+ [2,"Resultados de la auditoría de calidad del tercer trimestre","Ya está disponible el informe con hallazgos y planes de acción por base operativa.","2026-11-27"],
+ [16,"Transferencias documentales al archivo central","Las unidades pueden programar sus transferencias de expedientes de 2024.","2026-11-26"]
+];
+// [unidad, título, inicio, fin, lugar]
+var EV = [
+ [0,"Taller: formulación de proyectos con marco lógico","2026-12-16 09:00","2026-12-16 12:00","Sala de reuniones, segundo nivel"],
+ [1,"Charla: responsabilidades legales en la atención prehospitalaria","2026-12-17 14:00","2026-12-17 15:30","Auditorio SEM"],
+ [2,"Comité de calidad: revisión de indicadores de diciembre","2026-12-18 10:00","2026-12-18 12:00","Sala de reuniones, primer nivel"],
+ [3,"Capacitación: prácticas antisoborno en compras públicas","2026-12-14 09:00","2026-12-14 11:00","Auditorio SEM"],
+ [4,"Asesoría grupal para el llenado del PAO 2027","2026-12-10 13:30","2026-12-10 15:30","Sala de capacitación"],
+ [5,"Reunión de cierre de auditoría al fondo circulante","2026-12-11 10:00","2026-12-11 11:00","Despacho de la Dirección"],
+ [6,"Simulacro de alta demanda de llamadas","2026-12-19 08:00","2026-12-19 12:00","Centro Coordinador (CCSEM)"],
+ [7,"Simulacro de traslado aéreo de paciente neonatal","2026-12-12 07:00","2026-12-12 11:00","Helipuerto (lugar de ejemplo)"],
+ [8,"Curso de recertificación en reanimación cardiopulmonar","2026-12-15 08:00","2026-12-15 16:00","Sala de simulación"],
+ [9,"Inventario de medicamentos controlados","2026-12-22 08:00","2026-12-22 12:00","Bodega central"],
+ [10,"Reunión de seguimiento a la ejecución presupuestaria","2026-12-09 14:00","2026-12-09 15:30","Sala de reuniones, segundo nivel"],
+ [11,"Apertura de ofertas: suministro de oxígeno medicinal","2026-12-11 10:00","2026-12-11 11:00","Sala de reuniones, primer nivel"],
+ [12,"Jornada de bienestar laboral","2026-12-18 13:00","2026-12-18 16:00","Instalaciones centrales"],
+ [13,"Mantenimiento programado de servidores","2026-12-13 22:00","2026-12-14 02:00","Centro de datos"],
+ [14,"Mantenimiento preventivo del sistema eléctrico","2026-12-20 06:00","2026-12-20 10:00","Oficinas administrativas"],
+ [15,"Revisión técnica de ambulancias antes de fin de año","2026-12-16 07:00","2026-12-16 15:00","Taller de flota"],
+ [16,"Capacitación: organización de archivos de gestión","2026-12-10 09:00","2026-12-10 11:00","Sala de capacitación"],
+ [8,"Curso de soporte vital básico para la comunidad","2026-12-09 08:00","2026-12-09 12:00","Sala de simulación"],
+ [7,"Turno reforzado: inicio del plan de fin de año","2026-12-20 07:00","2026-12-20 19:00","Todas las bases operativas"],
+ [12,"Convivio institucional de fin de año","2026-12-23 12:00","2026-12-23 16:00","Instalaciones centrales"],
+ [2,"Auditoría de calidad: base operativa San Miguel","2027-01-12 08:00","2027-01-12 12:00","Base San Miguel"],
+ [8,"Inicio del ciclo de capacitación 2027","2027-01-18 08:00","2027-01-18 12:00","Sala de capacitación"]
+];
+
+/* ------------------------------------------------------------------ AYUDAS */
+var MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+var DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+var HOY=new Date(2026,11,14);
+function f(s){var p=s.split(/[- :]/);return new Date(+p[0],p[1]-1,+p[2],+(p[3]||0),+(p[4]||0));}
+function mismoDia(a,b){return a.getFullYear()==b.getFullYear()&&a.getMonth()==b.getMonth()&&a.getDate()==b.getDate();}
+function clave(d){return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();}
+function hora(d){var h=d.getHours(),m=d.getMinutes(),s=h>=12?"p.m.":"a.m.";h=h%12||12;return h+":"+(m<10?"0":"")+m+" "+s;}
+function fechaLarga(d){return d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear();}
+function fechaCorta(d){return d.getDate()+" "+MESES[d.getMonth()].slice(0,3)+".";}
+function g(i){return U[i][0];}
+function chip(i,largo){return '<span class="chip g-'+g(i)+'" title="'+GER[g(i)]+' · '+U[i][1]+'">'+(largo?U[i][1]:U[i][2])+'</span>';}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+var evs=EV.map(function(e,n){return {n:n,u:e[0],t:e[1],ini:f(e[2]),fin:f(e[3]),lugar:e[4]};}).sort(function(a,b){return a.ini-b.ini;});
+function evsDelDia(d,filtro){return evs.filter(function(e){var a=new Date(e.ini);a.setHours(0,0,0,0);var b=new Date(e.fin);b.setHours(0,0,0,0);var x=new Date(d);x.setHours(0,0,0,0);return x>=a&&x<=b&&(!filtro||g(e.u)==filtro);});}
+
+function filtrosHTML(cont,actual,alCambiar){
+  var html='<button class="filtro'+(actual?'':' activo')+'" data-f="">Todas</button>';
+  for(var k in GER){html+='<button class="filtro g-'+k+(actual==k?' activo':'')+'" data-f="'+k+'"><span class="punto"></span>'+GER[k]+'</button>';}
+  cont.innerHTML=html;
+  cont.querySelectorAll('.filtro').forEach(function(b){b.onclick=function(){alCambiar(b.dataset.f);};});
+}
+
+/* ------------------------------------------------------------------ INICIO */
+var fInicio="";
+function pintarNoticiasInicio(){
+  filtrosHTML(document.getElementById('filtrosInicio'),fInicio,function(v){fInicio=v;pintarNoticiasInicio();});
+  var l=NOT.filter(function(n){return !fInicio||g(n[0])==fInicio;}).slice(0,6);
+  if(!l.length){document.getElementById('listaInicio').innerHTML='<p class="vacio">No hay noticias.</p>';return;}
+  var d=l[0],h='<article class="destacada g-'+g(d[0])+'"><div class="img">'+esc(U[d[0]][1])+'</div><div>'+
+    '<div class="meta">'+chip(d[0])+'<span>'+fechaLarga(f(d[3]))+'</span></div>'+
+    '<h3><a href="#">'+esc(d[1])+'</a></h3><p>'+esc(d[2])+'</p></div></article>';
+  l.slice(1).forEach(function(n){
+    h+='<article class="noticia g-'+g(n[0])+'"><span class="barra"></span><div>'+
+       '<div class="meta">'+chip(n[0])+'<span>'+fechaCorta(f(n[3]))+'</span></div>'+
+       '<h3><a href="#">'+esc(n[1])+'</a></h3><p>'+esc(n[2])+'</p></div></article>';
+  });
+  document.getElementById('listaInicio').innerHTML=h;
+}
+function filaEvento(e){
+  var hoy=mismoDia(e.ini,HOY)||(e.ini<HOY&&e.fin>=HOY);
+  return '<div class="ev g-'+g(e.u)+'"><div class="fecha"><b>'+e.ini.getDate()+'</b><small>'+MESES[e.ini.getMonth()].slice(0,3)+'</small></div><div>'+
+    '<h4><a href="#" data-ev="'+e.n+'">'+esc(e.t)+'</a>'+(hoy?'<span class="etiqueta-hoy">HOY</span>':'')+'</h4>'+
+    '<div class="det">🕘 '+hora(e.ini)+' – '+hora(e.fin)+' · 📍 '+esc(e.lugar)+'</div>'+chip(e.u)+'</div></div>';
+}
+var miniMes=new Date(2026,11,1),miniSel=null;
+function pintarMini(){
+  document.getElementById('miniTitulo').textContent=MESES[miniMes.getMonth()]+' '+miniMes.getFullYear();
+  var h='';['lu','ma','mi','ju','vi','sá','do'].forEach(function(d){h+='<span class="nom">'+d+'</span>';});
+  var ini=new Date(miniMes),off=(ini.getDay()+6)%7;ini.setDate(1-off);
+  for(var i=0;i<42;i++){
+    var d=new Date(ini);d.setDate(ini.getDate()+i);
+    var es=evsDelDia(d),cls='dia'+(d.getMonth()!=miniMes.getMonth()?' fuera':'')+(mismoDia(d,HOY)?' hoy':'')+(miniSel&&mismoDia(d,miniSel)?' sel':'');
+    var p='';var vistos={};es.forEach(function(e){if(!vistos[g(e.u)]){vistos[g(e.u)]=1;p+='<i class="g-'+g(e.u)+'"></i>';}});
+    h+='<button class="'+cls+'" data-d="'+d.getTime()+'" title="'+es.length+' evento(s)">'+d.getDate()+'<span class="puntos">'+p+'</span></button>';
+  }
+  var cont=document.getElementById('miniDias');cont.innerHTML=h;
+  cont.querySelectorAll('.dia').forEach(function(b){b.onclick=function(){
+    var d=new Date(+b.dataset.d);miniSel=(miniSel&&mismoDia(miniSel,d))?null:d;pintarMini();};});
+  var lista,tit;
+  if(miniSel){lista=evsDelDia(miniSel);tit='Eventos del '+DIAS[miniSel.getDay()]+' '+fechaLarga(miniSel).replace(/ de \d+$/,'');}
+  else{lista=evs.filter(function(e){return e.fin>=HOY;}).slice(0,5);tit='Próximos eventos';}
+  document.getElementById('evsTitulo').textContent=tit;
+  document.getElementById('miniLista').innerHTML=lista.length?lista.map(filaEvento).join(''):'<p class="vacio">No hay eventos este día.</p>';
+}
+document.querySelectorAll('[data-mini]').forEach(function(b){b.onclick=function(){miniMes.setMonth(miniMes.getMonth()+(+b.dataset.mini));miniSel=null;pintarMini();};});
+(function(){
+  var n=evsDelDia(HOY).length;document.getElementById('eventosHoy').textContent=n?n+(n>1?' eventos hoy':' evento hoy'):'sin eventos hoy';
+  var h='';for(var k in GER){h+='<div class="col-g g-'+k+'"><h3>'+GER[k]+'</h3><ul>';
+    U.forEach(function(u,i){if(u[0]==k)h+='<li><a href="#"'+(i==8?' data-ir="unidad"':'')+'>'+u[1]+'</a></li>';});h+='</ul></div>';}
+  document.getElementById('colsUnidades').innerHTML=h;
+})();
+
+/* ------------------------------------------------------------------ CALENDARIO */
+var calMes=new Date(2026,11,1),calModo='mes',fCal='';
+function pintarCal(){
+  document.getElementById('calTitulo').textContent=MESES[calMes.getMonth()]+' '+calMes.getFullYear();
+  filtrosHTML(document.getElementById('filtrosCal'),fCal,function(v){fCal=v;pintarCal();});
+  var c=document.getElementById('calCuerpo'),h='';
+  if(calModo=='mes'){
+    h='<div class="mes">';['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'].forEach(function(d){h+='<div class="nom">'+d+'</div>';});
+    var ini=new Date(calMes),off=(ini.getDay()+6)%7;ini.setDate(1-off);
+    for(var i=0;i<42;i++){
+      var d=new Date(ini);d.setDate(ini.getDate()+i);
+      if(i==35&&d.getMonth()!=calMes.getMonth())break;
+      var cls='celda'+(d.getMonth()!=calMes.getMonth()?' fuera':'')+(mismoDia(d,HOY)?' hoy':'')+(i%7>4?' finde':'');
+      h+='<div class="'+cls+'"><span class="num">'+d.getDate()+'</span>';
+      evsDelDia(d,fCal).forEach(function(e){
+        h+='<button class="ev-chip g-'+g(e.u)+'" data-ev="'+e.n+'" title="'+esc(e.t)+'"><b>'+(mismoDia(e.ini,d)?hora(e.ini).replace(':00',''):'↳')+'</b> '+esc(e.t)+'</button>';});
+      h+='</div>';
+    }
+    h+='</div>';
+  }else{
+    var grupos={},orden=[];
+    evs.filter(function(e){return e.ini.getMonth()==calMes.getMonth()&&e.ini.getFullYear()==calMes.getFullYear()&&(!fCal||g(e.u)==fCal);})
+      .forEach(function(e){var k=clave(e.ini);if(!grupos[k]){grupos[k]=[];orden.push(e.ini);}grupos[k].push(e);});
+    h='<div class="lista-cal">';
+    if(!orden.length)h+='<p class="vacio">No hay eventos en este mes.</p>';
+    orden.forEach(function(d){
+      h+='<div class="dia-grupo"><h3>'+DIAS[d.getDay()]+' '+d.getDate()+(mismoDia(d,HOY)?' <span class="etiqueta-hoy">HOY</span>':'')+'<small>'+MESES[d.getMonth()]+'</small></h3><div>';
+      grupos[clave(d)].forEach(function(e){
+        h+='<div class="item g-'+g(e.u)+'"><span class="hora">'+hora(e.ini)+'</span><div><a href="#" data-ev="'+e.n+'"><b>'+esc(e.t)+'</b></a><div class="meta" style="margin-top:3px">'+chip(e.u)+'<span>📍 '+esc(e.lugar)+'</span></div></div></div>';});
+      h+='</div></div>';
+    });
+    h+='</div>';
+  }
+  c.innerHTML=h;
+}
+document.querySelectorAll('[data-mes]').forEach(function(b){b.onclick=function(){calMes.setMonth(calMes.getMonth()+(+b.dataset.mes));pintarCal();};});
+document.getElementById('btnHoy').onclick=function(){calMes=new Date(HOY.getFullYear(),HOY.getMonth(),1);pintarCal();};
+document.querySelectorAll('#modoCal button').forEach(function(b){b.onclick=function(){
+  calModo=b.dataset.modo;document.querySelectorAll('#modoCal button').forEach(function(x){x.classList.toggle('activo',x==b);});pintarCal();};});
+
+/* ficha de evento */
+var panel=document.getElementById('panel');
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest('[data-ev]');if(!a)return;ev.preventDefault();
+  var e=evs.filter(function(x){return x.n==+a.dataset.ev;})[0];
+  document.getElementById('panelCaja').innerHTML='<div class="top g-'+g(e.u)+'"><span class="chip">'+GER[g(e.u)]+' · '+U[e.u][2]+'</span><h3>'+esc(e.t)+'</h3></div>'+
+   '<div class="cuerpo"><dl><dt>Fecha</dt><dd>'+DIAS[e.ini.getDay()]+' '+fechaLarga(e.ini)+'</dd><dt>Hora</dt><dd>'+hora(e.ini)+' – '+hora(e.fin)+'</dd>'+
+   '<dt>Lugar</dt><dd>'+esc(e.lugar)+'</dd><dt>Organiza</dt><dd>'+U[e.u][1]+'</dd></dl>'+
+   '<div class="acciones"><a class="btn prim" href="#">Ver evento</a><a class="btn" href="#">📅 Agregar a mi calendario</a><button class="btn" id="cerrarPanel">Cerrar</button></div></div>';
+  panel.classList.add('abierto');
+  document.getElementById('cerrarPanel').onclick=function(){panel.classList.remove('abierto');};
+});
+panel.onclick=function(e){if(e.target==panel)panel.classList.remove('abierto');};
+document.addEventListener('keydown',function(e){if(e.key=='Escape')panel.classList.remove('abierto');});
+
+/* ------------------------------------------------------------------ NOTICIAS */
+var fNot='',uNot='';
+var sel=document.getElementById('selUnidad');
+U.forEach(function(u,i){sel.innerHTML+='<option value="'+i+'">'+u[1]+'</option>';});
+sel.onchange=function(){uNot=sel.value;pintarNot();};
+function pintarNot(){
+  filtrosHTML(document.getElementById('filtrosNot'),fNot,function(v){fNot=v;uNot='';sel.value='';pintarNot();});
+  var l=NOT.filter(function(n){return (!fNot||g(n[0])==fNot)&&(uNot===''||n[0]==+uNot);});
+  document.getElementById('rejillaNot').innerHTML=l.length?l.map(function(n){
+    return '<article class="card-not g-'+g(n[0])+'"><span class="banda"></span><div class="cuerpo"><div class="meta">'+chip(n[0])+'<span>'+fechaCorta(f(n[3]))+'</span></div>'+
+      '<h3><a href="#">'+esc(n[1])+'</a></h3><p>'+esc(n[2])+'</p><span class="meta">'+GER[g(n[0])]+'</span></div></article>';}).join(''):'<p class="vacio">No hay noticias con ese filtro.</p>';
+}
+
+/* ------------------------------------------------------------------ UNIDAD (Formación Continua = 8) */
+document.getElementById('listaUnidad').innerHTML=NOT.filter(function(n){return n[0]==8;}).map(function(n){
+  return '<article class="noticia g-medica"><span class="barra"></span><div><div class="meta"><span>'+fechaLarga(f(n[3]))+'</span></div><h3><a href="#">'+esc(n[1])+'</a></h3><p>'+esc(n[2])+'</p></div></article>';}).join('');
+document.getElementById('evsUnidad').innerHTML=evs.filter(function(e){return e.u==8&&e.fin>=HOY;}).map(filaEvento).join('');
+
+/* ------------------------------------------------------------------ NAVEGACIÓN DEL MAQUETADO */
+function ir(v){
+  document.querySelectorAll('.vista').forEach(function(s){s.classList.toggle('activa',s.id=='v-'+v);});
+  document.querySelectorAll('.maq [data-ir]').forEach(function(b){b.classList.toggle('activo',b.dataset.ir==v);});
+  document.querySelectorAll('nav.menu a').forEach(function(a){a.classList.toggle('activo',a.dataset.ir==v);});
+  window.scrollTo(0,0);
+  history.replaceState(null,'','#'+v);
+}
+document.addEventListener('click',function(e){var a=e.target.closest('[data-ir]');if(a){e.preventDefault();ir(a.dataset.ir);}});
+document.getElementById('verNotas').onchange=function(){document.body.classList.toggle('con-notas',this.checked);};
+
+pintarNoticiasInicio();pintarMini();pintarCal();pintarNot();
+if(/^#(inicio|calendario|noticias|unidad)$/.test(location.hash))ir(location.hash.slice(1));
+</script>
+</body>
+</html>

@@ -34,6 +34,58 @@
       description="Contenido de la carpeta en tarjetas deslizables"
       />
 
+  <!-- Portada del sitio: accesos, avisos, noticias con su unidad y calendario.
+       Se activa con herramientas/activar_inicio.py (o Inicio > Mostrar > Portada SEM 132).
+       Código: vistas.py + inicio.pt  ·  Estilos: sección 18 de sem132.css -->
+  <browser:page
+      name="inicio-sem"
+      for="plone.base.interfaces.siteroot.IPloneSiteRoot"
+      class=".vistas.InicioView"
+      template="inicio.pt"
+      permission="zope2.View"
+      />
+  <browser:menuItem
+      for="plone.base.interfaces.siteroot.IPloneSiteRoot"
+      menu="plone_displayviews"
+      title="Portada SEM 132"
+      action="inicio-sem"
+      description="Accesos, avisos, noticias por unidad y calendario"
+      />
+
+  <!-- Calendario de eventos: http://localhost:8080/Plone_prueba132/@@calendario -->
+  <browser:page
+      name="calendario"
+      for="plone.base.interfaces.siteroot.IPloneSiteRoot"
+      class=".vistas.CalendarioView"
+      template="calendario.pt"
+      permission="zope2.View"
+      />
+
+  <!-- Todas las noticias con su unidad: http://localhost:8080/Plone_prueba132/@@noticias -->
+  <browser:page
+      name="noticias"
+      for="plone.base.interfaces.siteroot.IPloneSiteRoot"
+      class=".vistas.NoticiasView"
+      template="noticias.pt"
+      permission="zope2.View"
+      />
+
+  <!-- Vista "Página de unidad" para carpetas (menú Mostrar), junto al carrusel -->
+  <browser:page
+      name="unidad"
+      for="plone.dexterity.interfaces.IDexterityContainer"
+      class=".vistas.UnidadView"
+      template="unidad.pt"
+      permission="zope2.View"
+      />
+  <browser:menuItem
+      for="plone.dexterity.interfaces.IDexterityContainer"
+      menu="plone_displayviews"
+      title="Página de unidad"
+      action="unidad"
+      description="Noticias, eventos, páginas y contacto de la unidad"
+      />
+
   <!-- Página "Sesiones de la intranet" (solo administradores):
        http://localhost:8080/Plone_prueba132/@@sesiones
        Código: sesiones.py + sesiones.pt  ·  Estilos: sección 17 de sem132.css -->

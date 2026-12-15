@@ -1,0 +1,219 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:metal="http://xml.zope.org/namespaces/metal"
+      xmlns:tal="http://xml.zope.org/namespaces/tal"
+      xmlns:i18n="http://xml.zope.org/namespaces/i18n"
+      lang="es"
+      metal:use-macro="context/@@main_template/macros/master"
+      i18n:domain="plone">
+<body>
+<metal:content-core fill-slot="content-core">
+<metal:block define-macro="content-core">
+
+  <!-- Portada de la intranet (sem132theme/inicio.pt + vistas.py InicioView).
+       El texto de bienvenida y los avisos se editan en Plone: Inicio > Editar.
+       Los accesos rápidos se cambian en la lista ACCESOS de vistas.py.
+       Estilos: sección 18 de sem132.css -->
+  <div class="sem-inicio" tal:define="noticias view/noticias; proximos view/proximos; n_hoy view/eventos_hoy">
+
+    <p class="sem-inicio__hoy">
+      Hoy, <span tal:replace="view/hoy_texto">lunes 14 de diciembre</span> ·
+      <strong tal:condition="n_hoy"
+              tal:content="python: '%d evento%s hoy' % (n_hoy, '' if n_hoy == 1 else 's')">2 eventos hoy</strong>
+      <span tal:condition="not:n_hoy">sin eventos hoy</span>
+    </p>
+
+    <nav class="sem-accesos" aria-label="Accesos rápidos">
+      <a class="sem-acceso" tal:repeat="a view/accesos" tal:attributes="href a/url">
+        <span class="sem-acceso__icono" tal:content="structure a/icono"></span>
+        <span><span class="sem-acceso__titulo" tal:content="a/titulo">Normativa</span>
+              <span class="sem-acceso__desc" tal:content="a/descripcion">Manuales</span></span>
+      </a>
+    </nav>
+
+    <div class="sem-inicio__texto" tal:define="texto view/texto" tal:condition="texto"
+         tal:content="structure texto">Texto de bienvenida y avisos</div>
+
+    <div class="sem-inicio__rejilla">
+
+      <!-- ===== Últimas noticias ===== -->
+      <section class="sem-bloque" data-sem-filtro-noticias="">
+        <div class="sem-bloque__cabeza">
+          <h2>Últimas noticias</h2>
+          <a tal:attributes="href string:${view/portal_url}/@@noticias">Ver todas &#8594;</a>
+        </div>
+        <div class="sem-filtros" role="group" aria-label="Filtrar por gerencia">
+          <button type="button" class="sem-filtro activo" data-g="">Todas</button>
+          <button type="button" class="sem-filtro sem-g--direccion" data-g="direccion"><span class="sem-filtro__punto"></span>Dirección</button>
+          <button type="button" class="sem-filtro sem-g--medica" data-g="medica"><span class="sem-filtro__punto"></span>Gerencia Médica</button>
+          <button type="button" class="sem-filtro sem-g--admin" data-g="admin"><span class="sem-filtro__punto"></span>Gerencia Administrativa</button>
+        </div>
+        <div class="sem-noticias">
+          <article tal:repeat="n noticias"
+                   tal:attributes="class string:sem-noticia sem-g--${n/gerencia_clave};
+                                   data-g n/gerencia_clave">
+            <div class="sem-meta">
+              <a class="sem-chip" tal:condition="n/corto"
+                 tal:attributes="href n/unidad_url; title string:${n/gerencia} · ${n/unidad}"
+                 tal:content="n/corto">Unidad</a>
+              <time tal:content="n/fecha_larga">7 de diciembre de 2026</time>
+            </div>
+            <h3 class="sem-noticia__titulo"><a tal:attributes="href n/url" tal:content="n/titulo">Título</a></h3>
+            <p class="sem-noticia__desc" tal:condition="n/descripcion" tal:content="n/descripcion">Descripción</p>
+          </article>
+          <p class="sem-vacio" hidden="">No hay noticias de esta gerencia.</p>
+          <p class="sem-vacio" tal:condition="not:noticias">Todavía no hay noticias publicadas.</p>
+        </div>
+      </section>
+
+      <!-- ===== Calendario del mes + próximos eventos ===== -->
+      <section class="sem-bloque sem-minical" data-sem-minical=""
+               tal:attributes="data-calendario view/datos_calendario">
+        <div class="sem-bloque__cabeza">
+          <h2>Calendario</h2>
+          <a tal:attributes="href string:${view/portal_url}/@@calendario">Ver mes completo &#8594;</a>
+        </div>
+        <div class="sem-minical__barra">
+          <button type="button" class="sem-minical__flecha" data-paso="-1" aria-label="Mes anterior">&#8249;</button>
+          <strong class="sem-minical__titulo"></strong>
+          <button type="button" class="sem-minical__flecha" data-paso="1" aria-label="Mes siguiente">&#8250;</button>
+        </div>
+        <div class="sem-minical__dias"></div>
+        <div class="sem-leyenda">
+          <span class="sem-g--direccion"><i></i>Dirección</span>
+          <span class="sem-g--medica"><i></i>G. Médica</span>
+          <span class="sem-g--admin"><i></i>G. Administrativa</span>
+        </div>
+
+        <h3 class="sem-minical__subtitulo">Próximos eventos</h3>
+        <div class="sem-eventos">
+          <tal:ev repeat="e proximos">
+            <div tal:attributes="class string:sem-evento sem-g--${e/gerencia_clave}">
+              <span class="sem-evento__fecha"><b tal:content="e/dia">15</b><small tal:content="e/mes">dic</small></span>
+              <div>
+                <a class="sem-evento__titulo" tal:attributes="href e/url" tal:content="e/titulo">Evento</a>
+                <span class="sem-hoy" tal:condition="e/es_hoy">HOY</span>
+                <div class="sem-evento__det">
+                  <span tal:content="e/horario">8:00 a.m. – 4:00 p.m.</span>
+                  <span tal:condition="e/lugar"> · <span tal:replace="e/lugar">Sala</span></span>
+                </div>
+                <a class="sem-chip" tal:condition="e/corto"
+                   tal:attributes="href e/unidad_url; title string:${e/gerencia} · ${e/unidad}"
+                   tal:content="e/corto">Unidad</a>
+              </div>
+            </div>
+          </tal:ev>
+          <p class="sem-vacio" tal:condition="not:proximos">No hay eventos próximos.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== Unidades por gerencia ===== -->
+    <section class="sem-unidades">
+      <h2>Unidades</h2>
+      <div class="sem-unidades__rejilla">
+        <div tal:repeat="s view/unidades" tal:attributes="class string:sem-gerencia sem-g--${s/clave}">
+          <h3><a tal:attributes="href s/url" tal:content="s/nombre">Dirección</a></h3>
+          <ul>
+            <li tal:repeat="u s/unidades"><a tal:attributes="href u/url" tal:content="u/nombre">Unidad</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+  (function () {
+    // ---- Filtro de noticias por gerencia (máximo 6 visibles) ----
+    document.querySelectorAll('[data-sem-filtro-noticias]').forEach(function (bloque) {
+      var botones = bloque.querySelectorAll('.sem-filtro');
+      var noticias = bloque.querySelectorAll('.sem-noticia');
+      var vacio = bloque.querySelector('.sem-vacio[hidden]');
+      function filtrar(g) {
+        var vistas = 0;
+        noticias.forEach(function (n) {
+          var mostrar = (!g || n.getAttribute('data-g') === g) && vistas < 6;
+          n.hidden = !mostrar;
+          if (mostrar) { vistas++; }
+        });
+        if (vacio) { vacio.hidden = vistas > 0 || !noticias.length; }
+        botones.forEach(function (b) {
+          var activo = b.getAttribute('data-g') === g;
+          b.classList.toggle('activo', activo);
+          b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+        });
+      }
+      botones.forEach(function (b) {
+        b.addEventListener('click', function () { filtrar(b.getAttribute('data-g')); });
+      });
+      filtrar('');
+    });
+
+    // ---- Mini calendario: puntos de color por gerencia, clic = eventos del día ----
+    var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    document.querySelectorAll('[data-sem-minical]').forEach(function (c) {
+      var datos = JSON.parse(c.getAttribute('data-calendario'));
+      var hoy = datos.hoy, partes = hoy.split('-');
+      var mes = new Date(+partes[0], +partes[1] - 1, 1);
+      var elegido = null;
+      var lista = c.querySelector('.sem-eventos');
+      var listaInicial = lista.innerHTML;
+      var subtitulo = c.querySelector('.sem-minical__subtitulo');
+      function iso(d) {
+        return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      }
+      function delDia(s) { return datos.eventos.filter(function (e) { return e.ini <= s && s <= e.fin; }); }
+      function texto(t) { var x = document.createElement('span'); x.textContent = t; return x.innerHTML; }
+      function fila(e, s) {
+        return '<div class="sem-evento sem-g--' + e.g + '"><span class="sem-evento__fecha"><b>' + e.dia + '</b><small>' + e.mes + '</small></span><div>' +
+          '<a class="sem-evento__titulo" href="' + e.url + '">' + texto(e.t) + '</a>' +
+          (e.ini <= hoy && hoy <= e.fin ? ' <span class="sem-hoy">HOY</span>' : '') +
+          '<div class="sem-evento__det">' + e.horario + (e.lugar ? ' · ' + texto(e.lugar) : '') + '</div>' +
+          (e.corto ? '<span class="sem-chip" title="' + texto(e.unidad) + '">' + texto(e.corto) + '</span>' : '') + '</div></div>';
+      }
+      function dibujar() {
+        c.querySelector('.sem-minical__titulo').textContent = MESES[mes.getMonth()] + ' ' + mes.getFullYear();
+        var html = '';
+        ['lu','ma','mi','ju','vi','sá','do'].forEach(function (d) { html += '<span class="sem-minical__nombre">' + d + '</span>'; });
+        var inicio = new Date(mes); inicio.setDate(1 - ((mes.getDay() + 6) % 7));
+        for (var i = 0; i < 42; i++) {
+          var d = new Date(inicio); d.setDate(inicio.getDate() + i);
+          var s = iso(d), evs = delDia(s), puntos = '', vistos = {};
+          evs.forEach(function (e) { if (!vistos[e.g]) { vistos[e.g] = 1; puntos += '<i class="sem-g--' + e.g + '"></i>'; } });
+          var clases = 'sem-minical__dia' + (d.getMonth() !== mes.getMonth() ? ' fuera' : '') +
+            (s === hoy ? ' hoy' : '') + (s === elegido ? ' elegido' : '') + (evs.length ? ' con-eventos' : '');
+          html += '<button type="button" class="' + clases + '" data-dia="' + s + '" aria-label="' + d.getDate() + ' de ' +
+            MESES[d.getMonth()] + ': ' + (evs.length || 'sin') + ' evento' + (evs.length === 1 ? '' : 's') + '">' +
+            d.getDate() + '<span class="sem-minical__puntos">' + puntos + '</span></button>';
+        }
+        var dias = c.querySelector('.sem-minical__dias');
+        dias.innerHTML = html;
+        dias.querySelectorAll('button').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var s = b.getAttribute('data-dia');
+            elegido = (elegido === s) ? null : s;
+            if (elegido) {
+              var p = s.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+              subtitulo.textContent = 'Eventos del ' + DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()];
+              var evs = delDia(s);
+              lista.innerHTML = evs.length ? evs.map(fila).join('') : '<p class="sem-vacio">No hay eventos este día.</p>';
+            } else {
+              subtitulo.textContent = 'Próximos eventos';
+              lista.innerHTML = listaInicial;
+            }
+            dibujar();
+          });
+        });
+      }
+      c.querySelectorAll('[data-paso]').forEach(function (b) {
+        b.addEventListener('click', function () { mes.setMonth(mes.getMonth() + Number(b.getAttribute('data-paso'))); dibujar(); });
+      });
+      dibujar();
+    });
+  })();
+  </script>
+
+</metal:block>
+</metal:content-core>
+</body>
+</html>
